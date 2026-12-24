@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Twogere — My Safety Plan</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue-900:#4a7091; --blue-700:#6d94b3; --blue-500:#8fb2cc; --blue-300:#c3d8e6; --blue-100:#eef5fa;
+    --sage-900:#4f8a78; --sage-700:#6bab96; --sage-500:#8fcfb8; --sage-300:#bce5d6; --sage-100:#eaf7f2;
+    --amber:#c99a4b; --coral:#c96f5a;
+    --ink:#2c3a34; --ink-soft:#5c6b63; --paper:#f5f7f3; --card:#fff; --line:#e4e9e2;
+    --radius:22px; --radius-sm:14px; --shadow-soft:0 4px 16px rgba(74,112,145,.06);
+    --fs-body:1.1875rem; --fs-sm:1.0625rem; --fs-lg:1.45rem;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:18px}
+  body{font-family:"Lato","Segoe UI",system-ui,sans-serif;font-size:var(--fs-body);line-height:1.6;color:var(--ink);
+    background:radial-gradient(1100px 500px at 100% -10%,var(--sage-100),transparent 60%),radial-gradient(900px 480px at -10% 110%,var(--blue-100),transparent 55%),var(--paper);min-height:100vh}
+  h1,h2,h3{font-family:"Nunito","Segoe UI",sans-serif;font-weight:700;color:var(--blue-900)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 24px 80px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:44px;height:44px;border-radius:12px;background:#fff;object-fit:contain;padding:4px;box-shadow:var(--shadow-soft)}
+  .back{background:var(--card);border:1px solid var(--line);padding:9px 18px;border-radius:999px;font-weight:700;color:var(--blue-700);box-shadow:var(--shadow-soft)}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow-soft);margin:18px 0 26px;color:var(--ink-soft)}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-soft);margin-bottom:18px}
+  .step h2{font-size:var(--fs-lg);display:flex;gap:12px;align-items:baseline}
+  .step h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sage-100);color:var(--sage-900);font-size:1rem;display:inline-grid;place-items:center;font-weight:800}
+  .step p{color:var(--ink-soft);font-size:var(--fs-sm);margin:8px 0 12px}
+  textarea,input[type=text],input[type=tel]{width:100%;font-family:inherit;font-size:1rem;padding:12px 14px;border:2px solid var(--blue-300);border-radius:var(--radius-sm);color:var(--ink);background:var(--paper)}
+  textarea{min-height:84px;resize:vertical}
+  textarea:focus,input:focus{outline:none;border-color:var(--sage-700)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .btn{cursor:pointer;font-family:inherit;font-weight:700;border:none;border-radius:999px;padding:13px 24px;font-size:1.05rem}
+  .btn.ok{background:var(--sage-700);color:#fff}
+  .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--blue-700)}
+  .btn.big{width:100%;font-size:1.15rem;padding:16px}
+  .btn.coral{background:var(--coral);color:#fff}
+  .savebar{position:sticky;bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;box-shadow:0 8px 24px rgba(74,112,145,.14);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .saved{color:var(--sage-900);font-weight:700;font-size:.95rem}
+  .consent{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:var(--fs-sm)}
+  .consent input{width:22px;height:22px;margin-top:3px;accent-color:var(--sage-700)}
+  .note{font-size:.95rem;color:var(--ink-soft);background:var(--blue-100);border-radius:var(--radius-sm);padding:12px 16px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <img class="brand-mark" src="assets/logo.jpeg" alt="Twogere logo" />
+      <div><h1 style="font-size:1.4rem">My Safety Plan</h1></div>
+    </div>
+    <a class="back" href="index.html">← Dashboard</a>
+  </div>
+
+  <div class="intro">
+    A safety plan is something you build <b>when you are steady</b>, so future-you doesn't have to think in the storm.
+    It follows the Stanley-Brown method used by crisis services worldwide. It is saved on your device; you choose
+    whether your counselor can see it. You can change it any time.
+  </div>
+
+  <div class="step">
+    <h2><span class="n">1</span>Warning signs</h2>
+    <p>Thoughts, moods, situations or behaviors that tell you a hard wave is coming.</p>
+    <textarea id="warningSigns" placeholder="e.g. skipping meals two days in a row, wanting to disappear from the group chat, replaying the argument…"></textarea>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">2</span>Things that help me cope on my own</h2>
+    <p>Quiet strategies that take a moment off without needing anyone.</p>
+    <textarea id="coping" placeholder="e.g. the breathing circle in Calm & Grounding, walking to the big tree, water + face wash, my playlist…"></textarea>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">3</span>Reasons for living</h2>
+    <p>People, goals, small things — whatever anchors you here.</p>
+    <textarea id="reasonsForLiving" placeholder="e.g. my dog would miss me, the garden isn't finished, my sister…"></textarea>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">4</span>People and places that can distract me</h2>
+    <p>Names you can message or call, and places that change the temperature of the moment.</p>
+    <textarea id="people" placeholder="e.g. Naomi (friend), the market on Saturdays, the church choir…"></textarea>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">5</span>People I can ask for help, and professionals</h2>
+    <p>Who to tell when coping isn't enough — plus services.</p>
+    <textarea id="professionals" placeholder="e.g. my counselor at Twogere, family member, clinic name + number. Crisis: local emergency 999/112 or the Twogere 24/7 button."></textarea>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">6</span>Making my environment safe</h2>
+    <p>What could hurt me in a bad moment, and where it can go so it's out of reach.</p>
+    <textarea id="makeSafe" placeholder="e.g. meds live with my sister; the knife block goes in the shed during hard weeks…"></textarea>
+  </div>
+
+  <div class="step">
+    <h2>Sharing & consent</h2>
+    <p>These choices decide what the safety guardian is allowed to do for you in an emergency. Nothing happens silently — you always learn who was contacted.</p>
+    <label class="consent"><input type="checkbox" id="consentLocation" /> Allow my approximate location to be shared <b>only</b> if risk becomes imminent and a clinician approves.</label>
+    <label class="consent"><input type="checkbox" id="consentContact" /> Let Twogere contact my emergency person if I can't be reached during a High-risk watch.</label>
+    <div class="row">
+      <input type="text" id="ecName" placeholder="Emergency person's name" style="flex:1;min-width:180px" />
+      <input type="tel" id="ecPhone" placeholder="Their phone number" style="flex:1;min-width:180px" />
+    </div>
+    <div class="note">Being honest here saves you a scare later: if your emergency person is contacted, the app will tell you it happened and who received what.</div>
+  </div>
+
+  <div class="savebar">
+    <span class="saved" id="savedMsg"></span>
+    <div class="row" style="margin:0">
+      <button class="btn ok" id="saveBtn">Save my plan</button>
+      <a class="btn ghost" href="index.html">Back to dashboard</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIELDS = ['warningSigns','coping','reasonsForLiving','people','professionals','makeSafe'];
+const KEY = 'twogere.me.safetyPlan';
+
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (saved) FIELDS.forEach(f => { if (saved[f]) document.getElementById(f).value = saved[f]; });
+  const c = JSON.parse(localStorage.getItem('twogere.me.consent') || 'null');
+  if (c) {
+    document.getElementById('consentLocation').checked = !!c.location;
+    document.getElementById('consentContact').checked = !!c.emergencyContact;
+    document.getElementById('ecName').value = (c.contact && c.contact.name) || '';
+    document.getElementById('ecPhone').value = (c.contact && c.contact.phone) || '';
+  }
+} catch (e) {}
+
+document.getElementById('saveBtn').onclick = () => {
+  const plan = {}; FIELDS.forEach(f => plan[f] = document.getElementById(f).value.trim());
+  localStorage.setItem(KEY, JSON.stringify(plan));
+  const consent = {
+    location: document.getElementById('consentLocation').checked,
+    emergencyContact: document.getElementById('consentContact').checked,
+    contact: { name: document.getElementById('ecName').value.trim(), phone: document.getElementById('ecPhone').value.trim() },
+  };
+  localStorage.setItem('twogere.me.consent', JSON.stringify(consent));
+  document.getElementById('savedMsg').textContent = 'Saved on this device ✓';
+  setTimeout(() => document.getElementById('savedMsg').textContent = '', 4000);
+  // Sync into the guardian when the backend is running (silently optional)
+  fetch('/api/safety-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ author: 'me', plan, consent }) }).catch(() => {});
+};
+</script>
+</body>
+</html>

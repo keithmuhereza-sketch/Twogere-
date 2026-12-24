@@ -43,8 +43,35 @@ app.post('/api/message', (req, res) => {
   res.json({ queued: true });
 });
 
+/* One-tap "I need a human" — deliberately NOT gated on any detection score */
+app.post('/api/help', (req, res) => {
+  const author = String(req.body?.author || 'anonymous').slice(0, 60);
+  const note = String(req.body?.note || '').slice(0, 300);
+  const item = bot.requestHuman(author, note);
+  res.json({ queued: true, owner: item.owner, respondBy: item.respondBy });
+});
+
+/* Member safety plan (Stanley-Brown) + consent choices from safety-plan.html */
+app.post('/api/safety-plan', (req, res) => {
+  const author = String(req.body?.author || 'me').slice(0, 60);
+  const plan = req.body?.plan || {};
+  bot.saveSafetyPlan(author, plan);
+  if (req.body?.consent) {
+    const c = req.body.consent;
+    bot.setConsent(author, { location: c.location, emergencyContact: c.emergencyContact,
+      contactName: c.contact && c.contact.name, contactPhone: c.contact && c.contact.phone });
+  }
+  res.json({ saved: true });
+});
+
+app.get('/api/safety-plan/:author', (req, res) => {
+  const p = bot.profiles[req.params.author];
+  if (!p) return res.status(404).json({ error: 'no profile' });
+  res.json({ safetyPlan: p.safetyPlan, consent: p.consent, emergencyContact: p.emergencyContact, engagementPaused: !!p.engagementPaused });
+});
+
 app.get('/api/dispatch', (req, res) => {
-  res.json({ pending: bot.pendingDispatch.map(d => ({ step: d.step, author: d.author, tier: d.tier, score: d.score, queuedAt: d.queuedAt })) });
+  res.json({ pending: bot.pendingDispatch.map(d => ({ step: d.step, author: d.author, tier: d.tier, score: d.score, queuedAt: d.queuedAt, owner: d.owner, respondBy: d.respondBy, overdue: Date.now() > d.respondBy })) });
 });
 
 app.post('/api/dispatch/:index/approve', (req, res) => {

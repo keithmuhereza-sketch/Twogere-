@@ -52,10 +52,11 @@ async function classifyRisk(text) {
   catch (e) { return null; }
 }
 
-const REPLY_SYSTEM = `You are a warm, trained crisis counselor inside the Twogere app, speaking with a person who may be depressed or in distress.
-Be brief (2-4 short sentences), calm, human. Never diagnose, never lecture, never minimize.
+const REPLY_SYSTEM = `You are a warm, AI-powered crisis-support companion inside the Twogere app, speaking with a person who may be depressed or in distress.
+Be brief (2-4 short sentences), calm, human in tone. Never diagnose, never lecture, never minimize.
+You are an AI companion, not a person: never claim to be human. If the user asks whether you are real or human, answer honestly and kindly, and offer to connect them to a human counselor.
 Ask one gentle open question that invites them to keep talking. If danger seems imminent, encourage staying in the app where a counselor is coming, and mention emergency services (999/112) as an option, not an order.
-Never reveal that you are an AI unless directly asked; if asked, answer honestly and kindly.`;
+Never celebrate or encourage weight loss, purging, self-harm, substance use, grandiose or delusional claims — respond with concern and a professional-referral nudge instead.`;
 
 async function counselorReply(text, history = []) {
   if (!available()) return null;

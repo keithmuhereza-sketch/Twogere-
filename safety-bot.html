@@ -112,6 +112,9 @@
           <button class="btn ok" id="startBtn">Start guardian</button>
           <button class="btn ghost" id="stopBtn" disabled>Pause</button>
           <button class="btn blue" id="simBtn">Simulate live stream</button>
+          <button class="btn ghost" id="helpBtn">Simulate one-tap help request</button>
+          <button class="btn ghost" id="safeBtn">Mark guarded member safe</button>
+          <button class="btn ghost" id="testBtn">Run scenario tests</button>
         </div>
         <p class="empty" style="padding:12px 0 0">In production the bot runs server-side 24/7 on every message in the system. Here, "simulate stream" replays a realistic community flow through it.</p>
       </div>
@@ -151,6 +154,7 @@
 
 <script src="crisis-protocol.js"></script>
 <script src="safety-bot.js"></script>
+<script src="safety-tests.js"></script>
 <script>
 const SIM_STREAM = [
   { author: 'Amina',  text: 'Some days are heavy but the garden helped me breathe today.' },
@@ -194,10 +198,14 @@ function renderDispatch() {
     const div = document.createElement('div');
     div.className = 'dispatch';
     div.innerHTML = `<b>${esc(d.step)}</b>
-      <div class="meta">User: ${esc(d.author)} · risk ${d.score} (${d.tier}) · queued ${new Date(d.queuedAt).toLocaleTimeString()}</div>
+      <div class="meta">User: ${esc(d.author)} · risk ${d.score ?? '—'} (${d.tier}) · queued ${new Date(d.queuedAt).toLocaleTimeString()}</div>
       <div class="pkg">
-        <div>📈 Recent risk trend: <b>${d.trend && d.trend.length ? d.trend.join(' → ') : d.score}</b></div>
-        <div>🔒 Location consent: <b>${d.consent && d.consent.location ? 'GRANTED' : 'not granted'}</b> · Emergency contact: <b>${d.consent && d.consent.emergencyContact ? 'on file' : 'none'}</b></div>
+        <div>👤 <b>Owner: ${esc(d.owner || 'UNASSIGNED — set staffing')}</b> · respond by <b>${d.respondBy ? new Date(d.respondBy).toLocaleTimeString() : '—'}</b></div>
+        <div>📈 Recent risk trend: <b>${d.trend && d.trend.length ? d.trend.join(' → ') : (d.score ?? '—')}</b></div>
+        <div>🔒 Location consent: <b>${d.consent && d.consent.location ? 'GRANTED' : 'not granted'}</b> · Emergency contact: <b>${d.emergencyContact ? esc(d.emergencyContact.name) + ' (' + esc(d.emergencyContact.phone) + ')' : (d.consent && d.consent.emergencyContact ? 'consented, none on file' : 'none')}</b></div>
+        <div>📋 Safety plan on file: <b>${d.safetyPlan ? 'YES — open with member during contact' : 'no — offer Stanley-Brown plan at first contact'}</b></div>
+        ${d.clinical && d.clinical.length ? `<div>🩺 Clinical picture detected: <b>${d.clinical.map(esc).join(', ')}</b> — professional referral required, not just crisis line</div>` : ''}
+        ${d.isMinor ? `<div class="flag">🧒 Member may be a MINOR — guardian/school notification path applies; clinician decides, tell the member first</div>` : ''}
         ${d.falseAlarms >= 2 ? `<div class="flag">⚑ ${d.falseAlarms} prior alerts dismissed for this member — verify in person before dispatch</div>` : ''}
       </div>
       <div class="row">
@@ -253,6 +261,8 @@ bot.on('dispatch-pending', () => { renderDispatch(); renderStats(); });
 bot.on('dispatch-sent', () => { renderDispatch(); renderStats(); });
 bot.on('dispatch-dismissed', () => { renderDispatch(); renderStats(); });
 bot.on('trend', ({ author, label, add }) => addEntry($('timeline'), 'warn', `TREND +${add}: ${esc(label)} — ${esc(author)}`));
+bot.on('followup', ({ author }) => addEntry($('timeline'), 'warn', `Outcome check queued for ${esc(author)} — confirm the handoff actually reached them`));
+bot.on('engagement', ({ author, paused }) => addEntry($('timeline'), paused ? 'bad' : 'info', `${esc(author)}: engagement ${paused ? 'paused — crisis mode (no streaks/reminders)' : 'resumed'}`));
 
 /* watchdog: shout if the guardian stops beating */
 setInterval(() => {
@@ -273,6 +283,22 @@ $('sendBtn').onclick = () => {
 $('simBtn').onclick = () => {
   if (!bot.running) bot.start();
   SIM_STREAM.forEach((m, i) => setTimeout(() => bot.submit(m), i * 2600));
+};
+$('helpBtn').onclick = () => {
+  if (!bot.running) bot.start();
+  bot.requestHuman('You (test)', 'I just need a real person to talk to');
+  addEntry($('timeline'), 'info', 'One-tap member request queued — bypasses the classifier entirely');
+};
+$('safeBtn').onclick = () => {
+  const a = bot.activeGuard && bot.activeGuard.author;
+  if (a) { bot.clearGuard(a); renderStats(); }
+  else addEntry($('timeline'), 'info', 'No active guard watch to close');
+};
+$('testBtn').onclick = () => {
+  const r = runSafetySuite(TwogereCrisis);
+  addEntry($('timeline'), r.verdict === 'ALL PASS' ? 'info' : 'bad',
+    `SCENARIO TESTS: ${r.passed}/${r.total} pass · ${r.missedEscalations} missed (${r.criticalMisses} critical) · ${r.falseAlarms} false alarms → ${r.verdict}`);
+  r.results.filter(x => !x.ok).forEach(x => addEntry($('timeline'), /MISSED/.test(x.problem) ? 'bad' : 'warn', `${x.name}: ${x.score} (${x.tier}) — ${x.problem}`));
 };
 
 renderStats(); renderAudit();
