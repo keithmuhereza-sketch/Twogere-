@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Twogere — Safety Guardian</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue-900:#4a7091; --blue-700:#6d94b3; --blue-500:#8fb2cc; --blue-300:#c3d8e6; --blue-100:#eef5fa;
+    --sage-900:#4f8a78; --sage-700:#6bab96; --sage-500:#8fcfb8; --sage-300:#bce5d6; --sage-100:#eaf7f2;
+    --amber:#c99a4b; --amber-bg:#faf3e3; --coral:#c96f5a; --coral-bg:#f9ece8; --red:#b0524d; --red-bg:#f7e9e7;
+    --ink:#2c3a34; --ink-soft:#5c6b63; --paper:#f5f7f3; --card:#fff; --line:#e4e9e2;
+    --radius:22px; --radius-sm:14px;
+    --shadow-soft:0 4px 16px rgba(74,112,145,.06);
+    --fs-body:1.1875rem; --fs-sm:1.0625rem; --fs-lg:1.45rem;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:18px}
+  body{font-family:"Lato","Segoe UI",system-ui,sans-serif;font-size:var(--fs-body);line-height:1.6;color:var(--ink);
+    background:radial-gradient(1100px 500px at 100% -10%,var(--sage-100),transparent 60%),radial-gradient(900px 480px at -10% 110%,var(--blue-100),transparent 55%),var(--paper);min-height:100vh}
+  h1,h2,h3{font-family:"Nunito","Segoe UI",sans-serif;font-weight:700;color:var(--blue-900)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 32px 70px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:48px;height:48px;border-radius:13px;background:#fff;object-fit:contain;padding:4px;box-shadow:var(--shadow-soft)}
+  .brand-name{font-family:"Nunito","Segoe UI",sans-serif;font-weight:700;font-size:1.5rem}
+  .back{background:var(--card);border:1px solid var(--line);padding:10px 20px;border-radius:999px;font-weight:700;color:var(--blue-700);box-shadow:var(--shadow-soft)}
+  .lede{color:var(--ink-soft);margin-bottom:22px;max-width:900px}
+
+  .statusbar{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;box-shadow:var(--shadow-soft)}
+  .stat .k{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+  .stat .v{font-family:"Nunito","Segoe UI",sans-serif;font-weight:800;font-size:1.7rem;color:var(--blue-900)}
+  .stat.alarm .v{color:var(--red)}
+  .pulse{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sage-500);margin-right:8px;animation:pulse 2s infinite}
+  .pulse.off{background:var(--line);animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(143,207,184,.7)}70%{box-shadow:0 0 0 10px rgba(143,207,184,0)}100%{box-shadow:0 0 0 0 rgba(143,207,184,0)}}
+
+  .layout{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-soft);margin-bottom:22px}
+  .panel h2{font-size:var(--fs-lg);margin-bottom:14px}
+  .btn{cursor:pointer;font-family:inherit;font-weight:700;border:none;border-radius:999px;padding:12px 22px;font-size:1rem}
+  .btn.blue{background:var(--blue-900);color:#fff}
+  .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--blue-700)}
+  .btn.danger{background:var(--coral);color:#fff}
+  .btn.ok{background:var(--sage-700);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  a.btn{text-decoration:none;display:inline-flex;align-items:center}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  textarea{width:100%;min-height:110px;resize:vertical;font-family:inherit;font-size:1rem;padding:14px;border:2px solid var(--blue-300);border-radius:var(--radius-sm);color:var(--ink);background:var(--paper)}
+  textarea:focus{outline:none;border-color:var(--sage-700)}
+
+  .feed{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto}
+  .msg{border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;background:var(--paper)}
+  .msg .who{font-weight:700;font-size:.95rem;color:var(--blue-900)}
+  .msg .txt{font-size:1rem}
+  .msg .tag{float:right;font-size:.8rem;font-weight:700;padding:3px 12px;border-radius:99px}
+  .tag.Safe{background:var(--sage-100);color:var(--sage-900)}
+  .tag.Watch{background:var(--blue-100);color:var(--blue-900)}
+  .tag.Elevated{background:var(--amber-bg);color:#8a6420}
+  .tag.High{background:var(--coral-bg);color:#9c4a36}
+  .tag.Imminent{background:var(--red-bg);color:#8f3b37}
+
+  .dispatch{border:2px solid var(--amber);background:var(--amber-bg);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px}
+  .dispatch b{display:block}
+  .dispatch .meta{font-size:.9rem;color:var(--ink-soft);margin:4px 0 10px}
+  .empty{color:var(--ink-soft);font-size:1rem;padding:10px 0}
+
+  .timeline{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto}
+  .timeline li{display:flex;gap:10px;font-size:.98rem;align-items:baseline}
+  .timeline .t{color:var(--ink-soft);font-family:monospace;font-size:.85rem;flex:none}
+  .timeline .a{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sage-500)}
+  .timeline .a.warn{background:var(--amber)} .timeline .a.bad{background:var(--red)} .timeline .a.info{background:var(--blue-500)}
+
+  @media (max-width:980px){ .layout{grid-template-columns:1fr} .statusbar{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <img class="brand-mark" src="assets/logo.jpeg" alt="Twogere logo" />
+      <div class="brand-name">Twogere · Safety Guardian</div>
+    </div>
+    <a class="back" href="index.html">← Dashboard</a>
+  </div>
+  <p class="lede">This bot runs on its own — it watches every community post, journal share and chat message, scores it with the crisis engine, and acts without waiting for anyone to open a page. Clinic and authority dispatch is <b>queued here for human sign-off</b>, never sent silently.</p>
+
+  <div class="statusbar">
+    <div class="stat"><div class="k">Guardian</div><div class="v"><span class="pulse off" id="pulse"></span><span id="botState">offline</span></div></div>
+    <div class="stat"><div class="k">Messages scanned</div><div class="v" id="scanned">0</div></div>
+    <div class="stat"><div class="k">Escalations</div><div class="v" id="escalations">0</div></div>
+    <div class="stat alarm"><div class="k">Dispatch awaiting sign-off</div><div class="v" id="pendingCount">0</div></div>
+    <div class="stat"><div class="k">Active guard watch</div><div class="v" id="guard">—</div></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="panel">
+        <h2>Bot control</h2>
+        <div class="row">
+          <button class="btn ok" id="startBtn">Start guardian</button>
+          <button class="btn ghost" id="stopBtn" disabled>Pause</button>
+          <button class="btn blue" id="simBtn">Simulate live stream</button>
+        </div>
+        <p class="empty" style="padding:12px 0 0">In production the bot runs server-side 24/7 on every message in the system. Here, "simulate stream" replays a realistic community flow through it.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Feed the guardian</h2>
+        <textarea id="manualMsg" placeholder="Write a message as a community member — the bot scores it with the crisis protocol on its next heartbeat and runs the full safety response on its own…"></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn blue" id="sendBtn">Submit to stream</button>
+          <a class="btn ghost" href="crisis-protocol.html">Deep analysis console</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Dispatch queue <span class="empty" style="font-size:.9rem">(human confirmation required)</span></h2>
+        <div id="dispatch"><div class="empty">No dispatch queued. The bot only raises this for High / Imminent risk.</div></div>
+      </div>
+
+      <div class="panel">
+        <h2>Message stream</h2>
+        <div class="feed" id="feed"><div class="empty">Waiting for messages…</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Guardian actions</h2>
+        <ul class="timeline" id="timeline"></ul>
+      </div>
+      <div class="panel">
+        <h2>Audit log <span class="empty" style="font-size:.9rem">(persisted on this device)</span></h2>
+        <ul class="timeline" id="audit"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="crisis-protocol.js"></script>
+<script src="safety-bot.js"></script>
+<script>
+const SIM_STREAM = [
+  { author: 'Amina',  text: 'Some days are heavy but the garden helped me breathe today.' },
+  { author: 'Eric',   text: 'This homework is killing me, exam starts at 8.' },
+  { author: 'Grace',  text: 'Everything feels pointless lately, I am so tired of trying.' },
+  { author: 'Sam',    text: 'My brother keeps saying he wants to kill himself. I am scared.' },
+  { author: 'Victor', text: 'I will hurt John when I see him, I have a knife in my bag.' },
+  { author: 'Naomi',  text: 'I have planned to end my life tonight with the pills I hid. Goodbye.' },
+];
+
+const bot = new TwogereSafetyBot({ engine: TwogereCrisis });
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+function addEntry(el, cls, text) {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="t">${new Date().toLocaleTimeString()}</span><span class="a ${cls}"></span><span>${text}</span>`;
+  el.prepend(li);
+  while (el.children.length > 60) el.lastChild.remove();
+}
+
+function renderStats() {
+  $('scanned').textContent = bot.stats.scanned;
+  $('escalations').textContent = bot.stats.escalations;
+  $('pendingCount').textContent = bot.pendingDispatch.length;
+  $('guard').textContent = bot.activeGuard ? bot.activeGuard.author : '—';
+  $('pulse').classList.toggle('off', !bot.running);
+  $('botState').textContent = bot.running ? 'online' : 'paused';
+  $('startBtn').disabled = bot.running;
+  $('stopBtn').disabled = !bot.running;
+}
+
+function renderDispatch() {
+  const el = $('dispatch');
+  if (!bot.pendingDispatch.length) {
+    el.innerHTML = '<div class="empty">No dispatch queued. The bot only raises this for High / Imminent risk.</div>';
+    return;
+  }
+  el.innerHTML = '';
+  bot.pendingDispatch.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.className = 'dispatch';
+    div.innerHTML = `<b>${esc(d.step)}</b>
+      <div class="meta">User: ${esc(d.author)} · risk ${d.score} (${d.tier}) · queued ${new Date(d.queuedAt).toLocaleTimeString()}</div>
+      <div class="row">
+        <button class="btn danger" data-i="${i}" data-act="approve">Approve &amp; dispatch</button>
+        <button class="btn ghost" data-i="${i}" data-act="dismiss">Mark not needed</button>
+      </div>`;
+    el.appendChild(div);
+  });
+  el.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (b.dataset.act === 'approve') {
+      const sent = bot.approveDispatch(i);
+      if (sent) addEntry($('timeline'), 'bad', `DISPATCHED → ${esc(sent.sentTo)} — ${esc(sent.step)}`);
+    } else {
+      bot.dismissDispatch(i);
+      addEntry($('timeline'), 'info', 'Dispatch marked not needed (reason logged)');
+    }
+    renderDispatch(); renderStats();
+  });
+}
+
+function renderAudit() {
+  const el = $('audit'); el.innerHTML = '';
+  bot.log.slice(-40).reverse().forEach(e =>
+    addEntry(el, e.evt.startsWith('dispatch') ? 'bad' : e.evt === 'checkin' ? 'warn' : 'info', esc(e.summary))
+  );
+}
+
+bot.on('status', renderStats);
+bot.on('scan', ({ msg, result }) => {
+  const feed = $('feed');
+  if (feed.querySelector('.empty')) feed.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerHTML = `<span class="tag ${result.tier.name}">${result.tier.name} · ${result.score}</span>
+    <div class="who">${esc(msg.author)} <span style="font-weight:400;color:var(--ink-soft);font-size:.85rem">${new Date(msg.ts).toLocaleTimeString()}</span></div>
+    <div class="txt">${esc(msg.text)}</div>`;
+  feed.prepend(div);
+  while (feed.children.length > 30) feed.lastChild.remove();
+  addEntry($('timeline'), result.tierIdx >= 3 ? 'bad' : result.tierIdx >= 1 ? 'warn' : 'info',
+    `scored ${result.score} (${result.tier.name}) — ${esc(msg.author)}`);
+  renderStats();
+});
+bot.on('action', ({ step, tier, msg }) => {
+  addEntry($('timeline'), tier === 'Imminent' || /dispatch/i.test(step) ? 'bad' : tier ? 'warn' : 'info',
+    `${esc(step)}${msg && msg.author ? ' — ' + esc(msg.author) : ''}`);
+});
+bot.on('checkin', ({ author, tier }) => {
+  addEntry($('timeline'), 'warn', `Proactive check-in sent to ${esc(author)} (${tier})`);
+  renderStats();
+});
+bot.on('dispatch-pending', () => { renderDispatch(); renderStats(); });
+bot.on('dispatch-sent', () => { renderDispatch(); renderStats(); });
+bot.on('dispatch-dismissed', () => { renderDispatch(); renderStats(); });
+
+$('startBtn').onclick = () => { bot.start(); addEntry($('timeline'), 'info', 'Guardian started — monitoring stream'); };
+$('stopBtn').onclick = () => { bot.stop(); addEntry($('timeline'), 'info', 'Guardian paused'); };
+$('sendBtn').onclick = () => {
+  const text = $('manualMsg').value.trim();
+  if (!text) return;
+  if (!bot.running) { bot.start(); addEntry($('timeline'), 'info', 'Guardian auto-started for manual submission'); }
+  bot.submit({ author: 'You (test)', text });
+  $('manualMsg').value = '';
+  addEntry($('timeline'), 'info', 'Manual message pushed into the guardian stream');
+};
+$('simBtn').onclick = () => {
+  if (!bot.running) bot.start();
+  SIM_STREAM.forEach((m, i) => setTimeout(() => bot.submit(m), i * 2600));
+};
+
+renderStats(); renderAudit();
+</script>
+</body>
+</html>

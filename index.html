@@ -4,9 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Twogere — Your Safe Space</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root{
     /* Palette: soft blue + soft green */
@@ -44,19 +45,19 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{font-size:18px}
   body{
-    font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-family:"Lato","Segoe UI",system-ui,-apple-system,sans-serif;
     font-size:var(--fs-body);
     line-height:1.6;
     color:var(--ink);
     background:
-      radial-gradient(1200px 600px at 100% -10%, var(--sage-100), transparent 60%),
-      radial-gradient(1000px 500px at -10% 110%, var(--blue-100), transparent 55%),
+      linear-gradient(rgba(236,242,239,.66), rgba(226,235,233,.74)),
+      url("assets/mountain.jpg") center / cover fixed no-repeat,
       var(--paper);
     min-height:100vh;
   }
 
   a{color:inherit;text-decoration:none}
-  h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;color:var(--blue-900)}
+  h1,h2,h3{font-family:"Nunito","Segoe UI",sans-serif;font-weight:700;line-height:1.15;color:var(--blue-900)}
 
   /* ---------- App shell ---------- */
   .app{
@@ -75,16 +76,13 @@
     gap:8px;
     position:sticky;top:0;height:100vh;
   }
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
-  .brand-mark{
-    width:46px;height:46px;border-radius:14px;
-    background:linear-gradient(135deg,var(--sage-300),var(--sage-500));
-    display:grid;place-items:center;color:var(--blue-900);
-    font-family:"Fraunces",serif;font-size:1.6rem;font-weight:600;
-    box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .brand-logo{
+    width:64px;height:64px;background:#fff;border-radius:16px;padding:6px;
+    box-shadow:0 4px 14px rgba(0,0,0,.18);object-fit:contain;
   }
-  .brand-name{font-family:"Fraunces",serif;font-size:1.7rem;letter-spacing:.3px}
-  .brand-tag{font-size:.85rem;color:var(--blue-300);margin-top:-4px}
+  .brand-name{font-family:"Nunito","Segoe UI",sans-serif;font-weight:700;font-size:1.7rem;letter-spacing:.3px}
+  .brand-tag{font-size:.85rem;color:var(--blue-300)}
 
   .nav{display:flex;flex-direction:column;gap:6px}
   .nav-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:var(--blue-300);margin:16px 8px 4px}
@@ -144,13 +142,13 @@
   .hero-body{position:relative;z-index:2;padding:38px;color:#f4f8fa;max-width:640px}
   .hero-body .eyebrow{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sage-300);margin-bottom:10px}
   .hero-body h2{font-size:var(--fs-hero);color:#fff;line-height:1.1;text-shadow:0 2px 14px rgba(0,0,0,.25)}
-  .hero-body p{font-size:var(--fs-lg);margin-top:14px;color:#e7eff4;font-style:italic;font-family:"Fraunces",serif}
+  .hero-body p{font-size:var(--fs-lg);margin-top:14px;color:#e7eff4;font-style:italic;font-family:"Lato","Segoe UI",sans-serif}
   .hero-cta{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--sage-500);color:var(--blue-900);font-weight:700;padding:14px 24px;border-radius:999px;box-shadow:var(--shadow-soft);cursor:pointer;border:none;font-family:inherit;font-size:var(--fs-body)}
   .hero-cta:hover{filter:brightness(1.06)}
 
   /* ---------- Mood check-in ---------- */
   .section-title{font-size:var(--fs-lg);margin:6px 0 16px;color:var(--blue-900)}
-  .mood{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow-soft);margin-bottom:30px}
+  .mood{background:rgba(255,255,255,.93);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow-soft);margin-bottom:30px}
   .mood-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
   .mood-head p{color:var(--ink-soft);font-size:var(--fs-sm)}
   .moods{display:flex;gap:14px;flex-wrap:wrap}
@@ -168,7 +166,8 @@
   /* ---------- Cards grid ---------- */
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
   .card{
-    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    background:rgba(255,255,255,.93);backdrop-filter:blur(6px);
+    border:1px solid var(--line);border-radius:var(--radius);
     padding:26px;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:12px;
     transition:transform .16s ease,box-shadow .16s ease;
   }
@@ -184,7 +183,7 @@
 
   /* ---------- Lower two-column ---------- */
   .lower{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:22px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-soft)}
+  .panel{background:rgba(255,255,255,.93);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-soft)}
   .panel h3{font-size:var(--fs-lg);margin-bottom:16px}
   .list{display:flex;flex-direction:column;gap:14px}
   .list-item{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px dashed var(--line)}
@@ -225,7 +224,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">T</div>
+        <img class="brand-logo" src="assets/logo.jpeg" alt="Twogere — two voices in one circle" />
         <div>
           <div class="brand-name">Twogere</div>
           <div class="brand-tag">a place to be heard</div>
@@ -308,7 +307,6 @@
       <section class="mood" id="moodSection">
         <div class="mood-head">
           <div>
-            <h2 class="section-title" style="margin:0">Daily check-in</h2>
             <p>No wrong answers. Just notice where you are right now.</p>
           </div>
         </div>
@@ -323,7 +321,6 @@
       </section>
 
       <!-- Feature cards -->
-      <h2 class="section-title">Where would you like to go today?</h2>
       <div class="grid">
         <div class="card blue">
           <div class="badge">
@@ -377,7 +374,6 @@
       <!-- Lower panels -->
       <div class="lower">
         <div class="panel">
-          <h3>Someone is listening</h3>
           <div class="list">
             <div class="list-item">
               <div class="li-avatar" style="background:var(--blue-500)">SA</div>
@@ -395,7 +391,6 @@
         </div>
 
         <div class="panel">
-          <h3>Take a breath</h3>
           <div class="breathe">
             <div class="breath-circle" id="breath">Breathe</div>
             <p>Follow the circle — in for 4, out for 4. A moment of calm is always allowed.</p>
