@@ -1,0 +1,10 @@
+# dependencies
+node_modules/
+
+# NEVER commit secrets — this protects your Groq API key
+.env
+server/.env
+
+# logs / local data
+*.log
+server/data.json

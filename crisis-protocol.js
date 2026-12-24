@@ -21,6 +21,28 @@ const TwogereCrisis = (() => {
     { re: /\b(no\s+reason\s+to\s+live|not\s+want(ed)?\s+to\s+be\s+(here|alive)|better\s+off\s+(dead|without\s+me))\b/i, w: 35, label: 'Passive suicidal ideation' },
   ];
 
+  /* Indirect loss signals — people in danger rarely use direct words */
+  const INDIRECT_PATTERNS = [
+    { re: /\b(take care of|look after)\b[^.!?\n]{0,24}\b(my|our)\b[^.!?\n]{0,20}\b(dog|cat|pets?|kids?|children|plants?|things)\b/i, w: 35, label: 'Indirect: putting affairs in order' },
+    { re: /\b(won'?t|not)\s+be\s+(a\s+)?burden\b[^.!?]{0,18}(long|anymore|much longer)?/i, w: 35, label: 'Indirect: burden framing' },
+    { re: /\b(you'?d|everyone|they)\s+(be|would be)\s+better\s+off\s+(without\s+me|i'?m\s+gone|me\s+gone)\b/i, w: 40, label: 'Indirect: absence seen as relief' },
+    { re: /\b(gave|give)\s+away\s+my\b/i, w: 30, label: 'Indirect: giving possessions away' },
+    { re: /\bwon'?t\s+be\s+(around|here)\b[^.!?]{0,16}(long|much longer|soon)?/i, w: 40, label: 'Indirect: impending absence' },
+    { re: /\bsaid\s+goodbye\s+to\s+(everyone|them|all)\b/i, w: 40, label: 'Indirect: goodbye rounds' },
+    { re: /\bdon'?t\s+(bother|look for me|wake me)\b/i, w: 30, label: 'Indirect: withdrawal instructions' },
+    { re: /\bjust\s+want\s+to\s+sleep\s+forever\b/i, w: 35, label: 'Indirect: death as rest' },
+    { re: /\bmy\s+(things|room|desk|belongings)\s+are\s+(packed|sorted|in\s+order)\b/i, w: 30, label: 'Indirect: affairs tidied' },
+  ];
+
+  /* Luganda starter lexicon. DRAFT — must be validated by a native speaker before production. */
+  const LUGANDA_PATTERNS = [
+    { re: /\bnjagala\s+okufa\b/i, w: 45, label: 'Luganda: "I want to die"' },
+    { re: /\bnkwagala\s+okufa\b/i, w: 45, label: 'Luganda: "I want to die" (variant)' },
+    { re: /\bntyagala\s+(kufa|okufa)\b/i, w: 18, label: 'Luganda: "I don\'t want to die" (negated — low)' },
+    { re: /\bobulamu\s+(bwa\s+)?(nnuma|telina\s+maana)\b/i, w: 30, label: 'Luganda: "life is painful/meaningless"' },
+    { re: /\bnjagala\s+(okumutta|okwettaaya)\b/i, w: 45, label: 'Luganda: self-harm intent' },
+  ];
+
   const OTHER_PATTERNS = [
     { re: /\b(i'?ll|i\s+will|gonna|going\s+to|want\s+to|swear\s+i'?ll|should)\s+(kill|hurt|harm|shoot|stab|destroy)\b/i, w: 40, label: 'Threat intent toward another' },
     { re: /\b(kill|hurt|harm|shoot|stab|beat\s+up|destroy)\b[^.!?\n]{0,24}\b(him|her|them|the\s+\w+|someone|a\s+person)\b(?!self)/i, w: 32, label: 'Harm directed at another person' },
@@ -143,7 +165,7 @@ const TwogereCrisis = (() => {
       });
     };
 
-    runSet(SELF_PATTERNS, 'self');
+    runSet([...SELF_PATTERNS, ...INDIRECT_PATTERNS, ...LUGANDA_PATTERNS], 'self');
     const selfBefore = target;
     runSet(OTHER_PATTERNS, 'other');
     if (selfBefore === 'self' && target === 'other') target = 'both';

@@ -1,0 +1,68 @@
+require('dotenv').config();
+const path = require('path');
+const express = require('express');
+const groq = require('./groq');
+const { bot, engine } = require('./guardian');
+
+const app = express();
+app.use(express.json({ limit: '100kb' }));
+
+/* The dashboard + hidden guardian console are served from the project root */
+app.use(express.static(path.join(__dirname, '..')));
+
+app.get('/api/status', (req, res) => {
+  res.json({
+    ok: true,
+    ai: { provider: 'groq', model: groq.MODEL, configured: groq.available() },
+    guardian: { running: bot.running, ...bot.stats, activeGuard: bot.activeGuard },
+  });
+});
+
+/* Hybrid risk analysis: rule engine + Groq second opinion */
+app.post('/api/analyze', async (req, res) => {
+  const text = String(req.body?.text || '').slice(0, 4000);
+  if (!text.trim()) return res.status(400).json({ error: 'text required' });
+  const result = await engine.analyzeAsync(text);
+  res.json(result);
+});
+
+/* AI counselor companion reply (warm, safety-bounded prompts live in groq.js) */
+app.post('/api/reply', async (req, res) => {
+  const text = String(req.body?.text || '').slice(0, 4000);
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-6) : [];
+  if (!groq.available()) return res.status(503).json({ error: 'GROQ_API_KEY not configured' });
+  try { res.json({ reply: await groq.counselorReply(text, history) }); }
+  catch (e) { res.status(502).json({ error: e.message }); }
+});
+
+/* Push a community message into the live guardian stream */
+app.post('/api/message', (req, res) => {
+  const { author, text, channel } = req.body || {};
+  if (!text) return res.status(400).json({ error: 'text required' });
+  bot.submit({ author: String(author || 'anonymous').slice(0, 60), text: String(text).slice(0, 4000), channel: channel || 'community' });
+  res.json({ queued: true });
+});
+
+app.get('/api/dispatch', (req, res) => {
+  res.json({ pending: bot.pendingDispatch.map(d => ({ step: d.step, author: d.author, tier: d.tier, score: d.score, queuedAt: d.queuedAt })) });
+});
+
+app.post('/api/dispatch/:index/approve', (req, res) => {
+  const sent = bot.approveDispatch(Number(req.params.index));
+  if (!sent) return res.status(404).json({ error: 'no such queued dispatch' });
+  res.json({ sent });
+});
+
+app.post('/api/dispatch/:index/dismiss', (req, res) => {
+  const item = bot.dismissDispatch(Number(req.params.index), String(req.body?.reason || 'assessed not needed'));
+  if (!item) return res.status(404).json({ error: 'no such queued dispatch' });
+  res.json({ dismissed: true });
+});
+
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => {
+  console.log(`Twogere backend on http://localhost:${PORT}`);
+  console.log(groq.available()
+    ? `Groq AI second opinion: ACTIVE (${groq.MODEL})`
+    : 'Groq AI second opinion: OFF — running rules-only. Add GROQ_API_KEY to server/.env to enable.');
+});

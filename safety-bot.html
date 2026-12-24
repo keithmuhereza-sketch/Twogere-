@@ -69,6 +69,10 @@
   .dispatch{border:2px solid var(--amber);background:var(--amber-bg);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px}
   .dispatch b{display:block}
   .dispatch .meta{font-size:.9rem;color:var(--ink-soft);margin:4px 0 10px}
+  .dispatch .pkg{font-size:.92rem;background:rgba(255,255,255,.65);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .dispatch .pkg div{margin:2px 0}
+  .dispatch .flag{color:#8f3b37;font-weight:700}
+  .watchdog{display:none;background:var(--red);color:#fff;padding:14px 20px;border-radius:var(--radius-sm);font-weight:700;margin-bottom:20px;box-shadow:var(--shadow-soft)}
   .empty{color:var(--ink-soft);font-size:1rem;padding:10px 0}
 
   .timeline{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto}
@@ -91,6 +95,7 @@
   </div>
   <p class="lede">This bot runs on its own — it watches every community post, journal share and chat message, scores it with the crisis engine, and acts without waiting for anyone to open a page. Clinic and authority dispatch is <b>queued here for human sign-off</b>, never sent silently.</p>
 
+  <div class="watchdog" id="watchdog">⚠ GUARDIAN OFFLINE — heartbeat lost. Safety monitoring is NOT active. Restart the bot immediately.</div>
   <div class="statusbar">
     <div class="stat"><div class="k">Guardian</div><div class="v"><span class="pulse off" id="pulse"></span><span id="botState">offline</span></div></div>
     <div class="stat"><div class="k">Messages scanned</div><div class="v" id="scanned">0</div></div>
@@ -190,6 +195,11 @@ function renderDispatch() {
     div.className = 'dispatch';
     div.innerHTML = `<b>${esc(d.step)}</b>
       <div class="meta">User: ${esc(d.author)} · risk ${d.score} (${d.tier}) · queued ${new Date(d.queuedAt).toLocaleTimeString()}</div>
+      <div class="pkg">
+        <div>📈 Recent risk trend: <b>${d.trend && d.trend.length ? d.trend.join(' → ') : d.score}</b></div>
+        <div>🔒 Location consent: <b>${d.consent && d.consent.location ? 'GRANTED' : 'not granted'}</b> · Emergency contact: <b>${d.consent && d.consent.emergencyContact ? 'on file' : 'none'}</b></div>
+        ${d.falseAlarms >= 2 ? `<div class="flag">⚑ ${d.falseAlarms} prior alerts dismissed for this member — verify in person before dispatch</div>` : ''}
+      </div>
       <div class="row">
         <button class="btn danger" data-i="${i}" data-act="approve">Approve &amp; dispatch</button>
         <button class="btn ghost" data-i="${i}" data-act="dismiss">Mark not needed</button>
@@ -242,6 +252,13 @@ bot.on('checkin', ({ author, tier }) => {
 bot.on('dispatch-pending', () => { renderDispatch(); renderStats(); });
 bot.on('dispatch-sent', () => { renderDispatch(); renderStats(); });
 bot.on('dispatch-dismissed', () => { renderDispatch(); renderStats(); });
+bot.on('trend', ({ author, label, add }) => addEntry($('timeline'), 'warn', `TREND +${add}: ${esc(label)} — ${esc(author)}`));
+
+/* watchdog: shout if the guardian stops beating */
+setInterval(() => {
+  const down = bot.startedAt && !bot.isHealthy();
+  $('watchdog').style.display = down ? '' : 'none';
+}, 2000);
 
 $('startBtn').onclick = () => { bot.start(); addEntry($('timeline'), 'info', 'Guardian started — monitoring stream'); };
 $('stopBtn').onclick = () => { bot.stop(); addEntry($('timeline'), 'info', 'Guardian paused'); };
