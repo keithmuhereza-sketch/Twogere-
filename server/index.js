@@ -7,10 +7,29 @@ const { bot, engine } = require('./guardian');
 const app = express();
 app.use(express.json({ limit: '100kb' }));
 
+/* Staff gate for endpoints that expose member health data (names, risk histories,
+   safety plans, dispatch queue). Set STAFF_TOKEN in server/.env.
+   Unset = endpoints still answer (dev mode) but the console shouts about it. */
+const crypto = require('crypto');
+let staffWarned = false;
+function requireStaff(req, res, next) {
+  const token = process.env.STAFF_TOKEN;
+  if (!token) {
+    if (!staffWarned) { staffWarned = true; console.warn('[auth] STAFF_TOKEN not set — staff endpoints are UNPROTECTED. Set it in server/.env before real use.'); }
+    return next();
+  }
+  const given = String(req.headers['x-staff-token'] || '').slice(0, 200);
+  const a = Buffer.from(given), b = Buffer.from(token);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: 'valid x-staff-token required for this endpoint' });
+  }
+  next();
+}
+
 /* The dashboard + hidden guardian console are served from the project root */
 app.use(express.static(path.join(__dirname, '..')));
 
-app.get('/api/status', (req, res) => {
+app.get('/api/status', requireStaff, (req, res) => {
   res.json({
     ok: true,
     ai: { provider: 'groq', model: groq.MODEL, configured: groq.available() },
@@ -64,23 +83,23 @@ app.post('/api/safety-plan', (req, res) => {
   res.json({ saved: true });
 });
 
-app.get('/api/safety-plan/:author', (req, res) => {
+app.get('/api/safety-plan/:author', requireStaff, (req, res) => {
   const p = bot.profiles[req.params.author];
   if (!p) return res.status(404).json({ error: 'no profile' });
   res.json({ safetyPlan: p.safetyPlan, consent: p.consent, emergencyContact: p.emergencyContact, engagementPaused: !!p.engagementPaused });
 });
 
-app.get('/api/dispatch', (req, res) => {
+app.get('/api/dispatch', requireStaff, (req, res) => {
   res.json({ pending: bot.pendingDispatch.map(d => ({ step: d.step, author: d.author, tier: d.tier, score: d.score, queuedAt: d.queuedAt, owner: d.owner, respondBy: d.respondBy, overdue: Date.now() > d.respondBy })) });
 });
 
-app.post('/api/dispatch/:index/approve', (req, res) => {
+app.post('/api/dispatch/:index/approve', requireStaff, (req, res) => {
   const sent = bot.approveDispatch(Number(req.params.index));
   if (!sent) return res.status(404).json({ error: 'no such queued dispatch' });
   res.json({ sent });
 });
 
-app.post('/api/dispatch/:index/dismiss', (req, res) => {
+app.post('/api/dispatch/:index/dismiss', requireStaff, (req, res) => {
   const item = bot.dismissDispatch(Number(req.params.index), String(req.body?.reason || 'assessed not needed'));
   if (!item) return res.status(404).json({ error: 'no such queued dispatch' });
   res.json({ dismissed: true });
