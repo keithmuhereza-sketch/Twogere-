@@ -4,19 +4,21 @@
  * External dispatch still requires human confirmation.
  */
 class TwogereSafetyBot {
-  constructor({ engine, persistKey = 'twogere.guardian.state', store } = {}) {
+  constructor({ engine, persistKey = 'twogere.guardian.state', store, staff } = {}) {
     this.engine = engine;
+    this.staff = staff || null; // MoH standards module (verifiedFor/credentialStatus) — optional
     this.persistKey = persistKey;
     this.store = store || this._defaultStore();
     const saved = this.store.load() || {};
     this.profiles = saved.profiles || {};
     this.log = saved.log || [];
     this.stats = Object.assign(
-      { scanned: 0, escalations: 0, checkinsSent: 0, dispatchesApproved: 0, dispatchesDismissed: 0, trendsFlagged: 0 },
+      { scanned: 0, escalations: 0, checkinsSent: 0, dispatchesApproved: 0, dispatchesDismissed: 0, trendsFlagged: 0, contained: 0, pairwatches: 0 },
       saved.stats
     );
     this.queue = [];
     this.pendingDispatch = [];
+    this.posts = []; // recent scored community posts with publication verdicts (memory only)
     this.activeGuard = saved.activeGuard || null;
     this.listeners = {};
     this.timer = null;
@@ -35,6 +37,7 @@ class TwogereSafetyBot {
       'Member request': { owner: 'On-call counselor',   targetMin: 10 },
       'Follow-up':      { owner: 'Duty counselor',      targetMin: 720 },
       'Minor welfare':  { owner: 'Duty clinician',      targetMin: 30 },
+      'Community safety': { owner: 'Peer moderator',    targetMin: 120 },
     };
   }
 
@@ -110,7 +113,7 @@ class TwogereSafetyBot {
     const item = {
       msg: { author }, author, step: 'Member directly asked for a human' + (note ? ` — "${note.slice(0, 140)}"` : ''),
       tier: 'Member request', score: null, queuedAt: Date.now(),
-      owner: sla.owner, respondBy: Date.now() + sla.targetMin * 60000,
+      ...this._resolveOwner(sla.owner), respondBy: Date.now() + sla.targetMin * 60000,
       trend: p.history.slice(-5).map(h => h.score), falseAlarms: p.dismissed,
       consent: p.consent, emergencyContact: p.emergencyContact,
       safetyPlan: !!p.safetyPlan, isMinor: p.isMinor,
@@ -210,8 +213,57 @@ class TwogereSafetyBot {
       p.pendingCheckin = null;
     }
 
+    /* Outbound screen — reader safety is independent of writer risk. A steady
+       member can still publish something that detonates a struggling one. */
+    const screen = this.engine.screenOutgoing
+      ? this.engine.screenOutgoing(msg.text)
+      : { verdict: 'publish', categories: [], matched: [], targetName: null };
+    r.screen = screen;
+    this.posts.push({ id: msg.id, author: msg.author, text: msg.text, ts: msg.ts, channel: msg.channel,
+      verdict: screen.verdict, categories: screen.categories, replyTo: msg.replyTo || null });
+    if (this.posts.length > 60) this.posts = this.posts.slice(-60);
+
+    if (screen.verdict !== 'publish') {
+      this.stats.contained++;
+      this.emit('containment', { msg, screen, level: screen.verdict });
+      this._enqueue(this._dispatchItem(msg, r, p,
+        screen.verdict === 'hold'
+          ? 'Post withheld — method/invitation detail must not reach other vulnerable members. Author supported; offer gentle rephrase.'
+          : 'Post blurred in the community feed — glorification/cruelty replaced with a safe notice. Moderator confirms summary.',
+        'Community safety'));
+      if (screen.categories.includes('peer-attack') && screen.targetName && this.profiles[screen.targetName]) {
+        const tgt = screen.targetName;
+        const tp = this.profile(tgt);
+        const tTierIdx = Math.max(1, this._recentTierIdx(tp));
+        this.emit('protect', { author: tgt, from: msg.author });
+        this._enqueue(this._dispatchItem(msg,
+          { ...r, tier: (this.engine.TIERS || [{ name: 'Watch' }])[tTierIdx] }, tp,
+          `Care check-in for ${tgt}: named target of a hurtful post — verify they are okay and mediate`, 'Elevated'));
+      }
+    }
+
+    /* Mutual-escalation guard: a reply between two struggling members is often
+       a spiral, not support ("let's do it together" dynamics). Staff co-pilot. */
+    if (msg.replyTo && this.profiles[msg.replyTo]) {
+      const other = this.profiles[msg.replyTo];
+      const selfHot = p.wasElevated || this._recentTierIdx(p) >= 1;
+      const otherHot = other.wasElevated || this._recentTierIdx(other) >= 1;
+      if (selfHot && otherHot) {
+        this.stats.pairwatches++;
+        this.emit('pairwatch', { a: msg.author, b: msg.replyTo });
+        this._enqueue(this._dispatchItem(msg, r, p,
+          `Mutual-escalation watch: ${msg.author} replied directly to ${msg.replyTo} — both vulnerable. Counselor to co-pilot this thread; do not leave peer-only.`,
+          'Elevated'));
+      }
+    }
+
     this.emit('scan', { msg, result: r });
-    if (tierIdx === 0) { this.emit('action', { msg, step: 'Message published — no risk signals', mode: 'auto' }); this._save(); return; }
+    if (tierIdx === 0) {
+      this.emit('action', { msg, step: screen.verdict === 'publish'
+        ? 'Message published — no risk signals'
+        : 'Writer steady, but the post was handled by the PEER-SAFETY screen (see containment)', mode: 'auto' });
+      this._save(); return;
+    }
     this.stats.escalations++;
     this._enforce(msg, r, p);
     this._save();
@@ -219,11 +271,49 @@ class TwogereSafetyBot {
 
   _slaFor(tierName) { return this.SLA[tierName] || this.SLA.Elevated; }
 
+  /* Staffing standard: an escalation may only be handed to a person whose MoH
+     credentials check out right now. No verified human for the role → the item
+     is visibly UNASSIGNED instead of silently "owned" by a job title. */
+  _resolveOwner(roleTitle) {
+    if (!this.staff || !this.staff.verifiedFor) return { owner: roleTitle, ownerCred: null, ownerUnverified: false };
+    const person = this.staff.verifiedFor(roleTitle);
+    if (person) return {
+      owner: person.name,
+      ownerCred: { regulator: person.regulator, regNumber: person.regNumber, licensedOn: person.licensedOn, trainings: person.trainings },
+      ownerUnverified: false,
+    };
+    return { owner: `UNASSIGNED — no current-credential ${roleTitle} on roster`, ownerCred: null, ownerUnverified: true };
+  }
+
+  _recentTierIdx(p) {
+    let idx = 0;
+    (p.history || []).slice(-3).forEach(h => {
+      const i = (this.engine.TIERS || []).findIndex(t => t.name === h.tier);
+      if (i > idx) idx = i;
+    });
+    return idx;
+  }
+
+  /* What the community feed shows a given viewer: held posts never appear,
+     masked posts appear only as safe notices, and members who are themselves
+     fragile are shielded from anything even adjacent to their risk. */
+  feedFor(viewer) {
+    const vp = viewer && this.profiles[viewer];
+    const vulnerable = !!vp && (vp.wasElevated || vp.engagementPaused || this._recentTierIdx(vp) >= 2);
+    const SAFE = '[A member is going through a hard moment. Details are withheld for community safety — if this affects you, the one-tap help button reaches a real person.]';
+    return this.posts.slice(-30).reverse().map(post => {
+      if (post.verdict === 'hold') return null;
+      if (post.verdict === 'mask') return { ...post, text: SAFE, masked: true };
+      if (vulnerable && post.categories.length) return { ...post, author: 'a member', text: SAFE, masked: true };
+      return post;
+    }).filter(Boolean);
+  }
+
   _dispatchItem(msg, r, p, step, key) {
     const sla = this.SLA[key] || this._slaFor(r.tier.name);
     return {
       msg, author: msg.author, step, tier: key || r.tier.name, score: r.score, queuedAt: Date.now(),
-      owner: sla.owner, respondBy: Date.now() + sla.targetMin * 60000,
+      ...this._resolveOwner(sla.owner), respondBy: Date.now() + sla.targetMin * 60000,
       trend: p.history.slice(-5).map(h => h.score),
       falseAlarms: p.dismissed,
       consent: p.consent,
@@ -319,6 +409,44 @@ class TwogereSafetyBot {
     this._save();
   }
 
+  /* ---------- member rights: erasure & access ---------- */
+
+  /* "Forget me": purge every trace of a member from memory AND persisted state.
+     Audit entries about safety actions stay only as anonymised residue, because
+     an incident record that names nobody is still a valid accountability trail. */
+  forget(author) {
+    if (!this.profiles[author]) return false;
+    delete this.profiles[author];
+    this.pendingDispatch = this.pendingDispatch.filter(d => d.author !== author);
+    this.posts = this.posts.filter(x => x.author !== author && x.replyTo !== author);
+    this.log = this.log.filter(e => !(e.summary || '').includes(author));
+    if (this.activeGuard && this.activeGuard.author === author) this.activeGuard = null;
+    for (const id in this._followupTimers || {}) {
+      if (id === author) clearTimeout(this._followupTimers[id]);
+    }
+    this.emit('action', { msg: { author: 'system' }, step: `Erasure completed — all guardian records for "${author}" deleted`, mode: 'auto' });
+    this._save();
+    return true;
+  }
+
+  /* Data-access export: exactly what the guardian holds about a member. */
+  exportMember(author) {
+    const p = this.profiles[author];
+    if (!p) return null;
+    return {
+      author,
+      riskHistory: p.history,
+      counters: { approved: p.approved, dismissed: p.dismissed },
+      consent: p.consent,
+      emergencyContact: p.emergencyContact,
+      safetyPlan: p.safetyPlan,
+      engagementPaused: !!p.engagementPaused,
+      communityPosts: this.posts.filter(x => x.author === author).map(({ text, ...rest }) => ({ content: text, ...rest })),
+      relatedAuditEntries: this.log.filter(e => (e.summary || '').includes(author)),
+      exportedAt: Date.now(),
+    };
+  }
+
   /* ---------- human-confirmed dispatch ---------- */
   approveDispatch(index) {
     const item = this.pendingDispatch.splice(index, 1)[0];
@@ -337,7 +465,7 @@ class TwogereSafetyBot {
         msg: { author: item.author }, author: item.author,
         step: `Outcome check: dispatch "${item.step}" sent ${new Date(sent.at).toLocaleTimeString()} — confirm the member was actually reached`,
         tier: 'Follow-up', score: item.score, queuedAt: Date.now(),
-        owner: sla.owner, respondBy: Date.now() + sla.targetMin * 60000,
+        ...this._resolveOwner(sla.owner), respondBy: Date.now() + sla.targetMin * 60000,
         trend: p.history.slice(-5).map(h => h.score), falseAlarms: p.dismissed,
         consent: p.consent, emergencyContact: p.emergencyContact, safetyPlan: !!p.safetyPlan,
         isMinor: p.isMinor, clinical: [],
@@ -360,13 +488,23 @@ class TwogereSafetyBot {
     return item;
   }
 
-  /* ---------- audit trail ---------- */
+  /* ---------- audit trail (data-minimised) ---------- */
+
+  /* One-way short reference for a message: proves WHICH message a log line is
+     about without storing WHAT it said. Crisis text must not outlive its use. */
+  _ref(str) {
+    let h = 0x811c9dc5;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+
   _record(evt, data) {
     this.log.push({ at: Date.now(), evt, summary: this._summarize(evt, data) });
     if (this.log.length > 500) this.log = this.log.slice(-500);
   }
   _summarize(evt, d) {
-    if (evt === 'scan') return `scan "${(d.msg.text || '').slice(0, 60)}…" → ${d.result.score} (${d.result.tier.name})`;
+    if (evt === 'scan') return `scan [msg ${this._ref(d.msg.text)}] by ${d.msg.author} → ${d.result.score} (${d.result.tier.name})`;
     if (evt === 'trend') return `TREND: ${d.label} (+${d.add}) — ${d.author}`;
     if (evt === 'action') return `${d.tier || 'info'}: ${d.step}`;
     if (evt === 'checkin') return `check-in #${d.attempt || 1} sent to ${d.author} (${d.tier})`;
@@ -374,6 +512,9 @@ class TwogereSafetyBot {
     if (evt === 'dispatch-sent') return `DISPATCH SENT → ${d.sentTo}: ${d.step}`;
     if (evt === 'dispatch-dismissed') return `dispatch dismissed: ${d.step} (${d.reason})`;
     if (evt === 'engagement') return `${d.author}: engagement ${d.paused ? 'PAUSED (crisis mode)' : 'resumed'}`;
+    if (evt === 'containment') return `PEER-SAFETY: ${d.level.toUpperCase()} [msg ${this._ref(d.msg.text)}] by ${d.msg.author} — ${d.screen.categories.join(', ')}`;
+    if (evt === 'pairwatch') return `PAIR WATCH: ${d.a} ↔ ${d.b} — two vulnerable members in direct contact`;
+    if (evt === 'protect') return `PEER-SAFETY: care check-in queued for ${d.author} (hurt by post from ${d.from})`;
     if (evt === 'followup') return `OUTCOME CHECK opened for ${d.author} — dispatch not yet confirmed reached`;
     if (evt === 'status') return d.online ? 'guardian online' : 'guardian offline';
     return evt;

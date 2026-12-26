@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Twogere — App Store & Play Store Compliance</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue-900:#4a7091; --blue-700:#6d94b3; --blue-100:#eef5fa;
+    --sage-900:#4f8a78; --sage-100:#eaf7f2;
+    --amber:#c99a4b; --amber-bg:#faf3e3; --coral:#c96f5a; --red-bg:#f7e9e7;
+    --ink:#2c3a34; --ink-soft:#5c6b63; --paper:#f5f7f3; --card:#fff; --line:#e4e9e2;
+    --radius:22px; --shadow-soft:0 4px 16px rgba(74,112,145,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:18px}
+  body{font-family:"Lato",system-ui,sans-serif;font-size:1.05rem;line-height:1.6;color:var(--ink);
+    background:radial-gradient(1100px 500px at 100% -10%,var(--sage-100),transparent 60%),var(--paper);min-height:100vh}
+  h1,h2{font-family:"Nunito",sans-serif;color:var(--blue-900)}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 24px 80px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .back{background:var(--card);border:1px solid var(--line);padding:9px 18px;border-radius:999px;font-weight:700;color:var(--blue-700);box-shadow:var(--shadow-soft);text-decoration:none}
+  .lede{color:var(--ink-soft);margin-bottom:20px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow-soft);margin-bottom:18px}
+  .panel h2{font-size:1.2rem;margin-bottom:12px}
+  .row{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:none}
+  .badge{flex:none;font-size:.78rem;font-weight:800;padding:4px 12px;border-radius:99px}
+  .badge.done{background:var(--sage-100);color:var(--sage-900)}
+  .badge.human{background:var(--amber-bg);color:#8a6420}
+  .row b{display:block}
+  .row span{font-size:.95rem;color:var(--ink-soft)}
+  code{background:var(--blue-100);padding:1px 7px;border-radius:6px;font-size:.9em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Store compliance — Apple App Store & Google Play</h1>
+    <a class="back" href="index.html">← Dashboard</a>
+  </div>
+  <p class="lede">A working checklist mapping every store rule that matters to a mental-health community app onto what Twogere actually does.
+  <b>Ready</b> = built in this codebase. <b>Human step</b> = something only you (or your accounts team) can complete in App Store Connect / Play Console.
+  Data-safety answers to copy into the forms live in <code>store/datasafety.json</code>.</p>
+
+  <div class="panel">
+    <h2>Apple App Store</h2>
+    <div class="row"><span class="badge done">Ready</span><span><b>Privacy policy inside the app (Guideline 5.1.1)</b><span><code>privacy.html</code> — plain-language, linked from the dashboard footer and the safety-plan page.</span></span></div>
+    <div class="row"><span class="badge done">Ready</span><span><b>Account deletion (5.1.1(v))</b><span>Member-facing request page + <code>POST /api/account-delete</code>; staff-side verified erasure <code>POST /api/forget/:author</code> with a logged receipt.</span></span></div>
+    <div class="row"><span class="badge done">Ready</span><span><b>Health-data handling (5.1.3 / 5.1.5)</b><span>Crisis text encrypted at rest (AES-256-GCM vault), audit log keeps a one-way message code instead of words, no ad/analytics SDKs, permissions locked off (<code>Permissions-Policy: geolocation=(), camera=(), microphone=()</code>).</span></span></div>
+    <div class="row"><span class="badge done">Ready</span><span><b>Not-a-substitute-for-medical-care clarity (1.4.x medical apps)</b><span>AI companion discloses it is an AI; emergency disclaimer in-app; dispatch to clinics always decided by a named human.</span></span></div>
+    <div class="row"><span class="badge human">Human step</span><span><b>Age rating</b><span>Select 12+ or 17+ in App Store Connect honestly (suicide/self-harm themes with safety tooling — do not answer "no" to the sensitive-content questions).</span></span></div>
+    <div class="row"><span class="badge human">Human step</span><span><b>Privacy "nutrition labels"</b><span>Transcribe <code>store/datasafety.json</code> into App Store Connect; add the public support/privacy contact email.</span></span></div>
+    <div class="row"><span class="badge human">Human step</span><span><b>Review readiness</b><span>Provide reviewers a test staff account + STAFF_TOKEN demo, and a short note explaining the safety guardian — apps about suicide are frequently held for human review.</span></span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Google Play</h2>
+    <div class="row"><span class="badge done">Ready</span><span><b>Data Safety form answers</b><span>All of them in <code>store/datasafety.json</code> (collection, sharing, encryption in transit/at rest, deletion paths, retention).</span></span></div>
+    <div class="row"><span class="badge done">Ready</span><span><b>Account deletion policy (mandatory for apps with accounts)</b><span>Public web entry point on <code>privacy.html</code> calling <code>/api/account-delete</code>; response identical whether or not a record exists (no enumeration).</span></span></div>
+    <div class="row"><span class="badge done">Ready</span><span><b>Health Ads policy / no ad tracking</b><span>No ads, no AAID, no third-party trackers anywhere in the app.</span></span></div>
+    <div class="row"><span class="badge done">Ready</span><span><b>Families policy hygiene</b><span>Content screening between peers (method detail held, cruelty blurred), minors welfare path, no user-generated content without moderation.</span></span></div>
+    <div class="row"><span class="badge human">Human step</span><span><b>UGC policy sign-off</b><span>Declare in Play Console that community content exists and is pre-moderated by the guardian + human reviewers (that is exactly what this app does).</span></span></div>
+    <div class="row"><span class="badge human">Human step</span><span><b>Target audience & content questionnaire</b><span>Answer truthfully: 13+, mental-health theme, UGC yes, no messaging with strangers beyond moderated circles.</span></span></div>
+    <div class="row"><span class="badge human">Human step</span><span><b>Data retention disclosure</b><span>Confirm the 365-day audit expiry and 20-entry risk history in the form; both already enforced in <code>server/secure-store.js</code> and <code>safety-bot.js</code>.</span></span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Uganda Data Protection Act 2019 (context for both)</h2>
+    <div class="row"><span class="badge done">Ready</span><span><b>Registration of a data controller</b><span>Human step: register Twogere with the National Data Protection Authority once the service is live; the rights machinery (access export, erasure, transparency notice) is already built.</span></span></div>
+    <div class="row"><span class="badge done">Ready</span><span><b>Data-minimisation & security</b><span>Scores-not-sentences auditing, PII scrubbing before any AI call, vault encryption, staff token gate, secret-path guards on the server.</span></span></div>
+    <div class="row"><span class="badge human">Human step</span><span><b>Staff vetting evidence</b><span>MoH/UMDPC/AHPC licence verification for every roster name before real use — the credential engine in <code>staff-standards.js</code> enforces currency but the first verification is human.</span></span></div>
+  </div>
+
+  <p class="lede">Last reviewed: 26 December 2026. Re-check store guidelines before each major release — Apple and Google both revise health-app rules annually.</p>
+</div>
+</body>
+</html>

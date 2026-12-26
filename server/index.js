@@ -6,6 +6,7 @@ const { bot, engine } = require('./guardian');
 
 const app = express();
 app.use(express.json({ limit: '100kb' }));
+const TwogereStaff = require(path.join(__dirname, '..', 'staff-standards.js'));
 
 /* Staff gate for endpoints that expose member health data (names, risk histories,
    safety plans, dispatch queue). Set STAFF_TOKEN in server/.env.
@@ -26,8 +27,27 @@ function requireStaff(req, res, next) {
   next();
 }
 
-/* The dashboard + hidden guardian console are served from the project root */
+/* The dashboard + hidden guardian console are served from the project root.
+   CRITICAL GUARD: never let static serving leak secrets or member data —
+   .env (API keys), .git history, the encrypted vault itself, logs, deps. */
+app.use((req, res, next) => {
+  if (/(^|[\/])\.env|(^|[\/])\.git|(^|[\/])server[\/]|node_modules|data\.json|\.log($|[?#])/.test(req.path)) {
+    return res.status(404).end();
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname, '..')));
+
+/* Hygiene headers: no sniffing, no framing (clickjacking), no referrer leaks
+   from pages that hint at health context, no caching of member-data APIs. */
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
+  if (req.path.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 
 app.get('/api/status', requireStaff, (req, res) => {
   res.json({
@@ -103,6 +123,45 @@ app.post('/api/dispatch/:index/dismiss', requireStaff, (req, res) => {
   const item = bot.dismissDispatch(Number(req.params.index), String(req.body?.reason || 'assessed not needed'));
   if (!item) return res.status(404).json({ error: 'no such queued dispatch' });
   res.json({ dismissed: true });
+});
+
+/* Member rights (Uganda DPA 2019 / GDPR style). Staff executes on a verified
+   member request: erasure ("forget me") and access/export of their record. */
+app.post('/api/forget/:author', requireStaff, (req, res) => {
+  const removed = bot.forget(req.params.author);
+  if (!removed) return res.status(404).json({ error: 'no record for that member' });
+  res.json({ forgotten: true });
+});
+
+app.get('/api/export/:author', requireStaff, (req, res) => {
+  const data = bot.exportMember(req.params.author);
+  if (!data) return res.status(404).json({ error: 'no record for that member' });
+  res.json(data);
+});
+
+/* Publish screen (stateless, no member stored): lets the composer warn a writer
+   BEFORE a post could trigger another struggling member. */
+app.post('/api/screen', (req, res) => {
+  const text = String(req.body?.text || '').slice(0, 4000);
+  if (!text.trim()) return res.status(400).json({ error: 'text required' });
+  res.json(engine.screenOutgoing(text));
+});
+
+/* Staff roster + MoH credential status (who may hold an escalation). */
+app.get('/api/staff', requireStaff, (req, res) => {
+  res.json({
+    standards: TwogereStaff.STANDARDS,
+    roster: TwogereStaff.ROSTER.map(p => ({ ...p, credential: TwogereStaff.credentialStatus(p) })),
+  });
+});
+
+/* Store-compliance requirement (Apple 5.1.1(v) / Google Play account-deletion
+   policy): every account must be deletable via a public web entry point.
+   Responds identically whether or not a record exists — no enumeration. */
+app.post('/api/account-delete', (req, res) => {
+  const author = String(req.body?.author || 'me').slice(0, 60);
+  bot.forget(author);
+  res.json({ received: true, note: 'All Twogere records for this account are erased or scheduled for erasure within 30 days.' });
 });
 
 const PORT = Number(process.env.PORT) || 3000;

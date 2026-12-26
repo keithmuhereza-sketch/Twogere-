@@ -32,7 +32,7 @@
   .back{background:var(--card);border:1px solid var(--line);padding:10px 20px;border-radius:999px;font-weight:700;color:var(--blue-700);box-shadow:var(--shadow-soft)}
   .lede{color:var(--ink-soft);margin-bottom:22px;max-width:900px}
 
-  .statusbar{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+  .statusbar{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:22px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;box-shadow:var(--shadow-soft)}
   .stat .k{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
   .stat .v{font-family:"Nunito","Segoe UI",sans-serif;font-weight:800;font-size:1.7rem;color:var(--blue-900)}
@@ -81,6 +81,19 @@
   .timeline .a{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sage-500)}
   .timeline .a.warn{background:var(--amber)} .timeline .a.bad{background:var(--red)} .timeline .a.info{background:var(--blue-500)}
 
+  /* peer-safety + staffing */
+  .msg.held{border-style:dashed;border-color:var(--coral);background:var(--coral-bg)}
+  .msg.masked{border-style:dashed;border-color:var(--amber);background:var(--amber-bg)}
+  .tag.Contain{background:var(--coral-bg);color:#9c4a36}
+  .cnote{font-size:.85rem;color:#9c4a36;font-weight:700;margin-top:4px}
+  .staffrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:.98rem}
+  .staffrow:last-child{border-bottom:none}
+  .cred{font-size:.8rem;font-weight:700;padding:3px 12px;border-radius:99px;flex:none}
+  .cred.ok{background:var(--sage-100);color:var(--sage-900)}
+  .cred.bad{background:var(--red-bg);color:#8f3b37}
+  .staff-sub{font-size:.85rem;color:var(--ink-soft)}
+  select{font-family:inherit;font-size:1rem;padding:9px 12px;border:2px solid var(--blue-300);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink)}
+
   @media (max-width:980px){ .layout{grid-template-columns:1fr} .statusbar{grid-template-columns:repeat(2,1fr)} }
 </style>
 </head>
@@ -100,6 +113,7 @@
     <div class="stat"><div class="k">Guardian</div><div class="v"><span class="pulse off" id="pulse"></span><span id="botState">offline</span></div></div>
     <div class="stat"><div class="k">Messages scanned</div><div class="v" id="scanned">0</div></div>
     <div class="stat"><div class="k">Escalations</div><div class="v" id="escalations">0</div></div>
+    <div class="stat"><div class="k">Peer-safe contains</div><div class="v" id="contained">0</div></div>
     <div class="stat alarm"><div class="k">Dispatch awaiting sign-off</div><div class="v" id="pendingCount">0</div></div>
     <div class="stat"><div class="k">Active guard watch</div><div class="v" id="guard">—</div></div>
   </div>
@@ -115,6 +129,8 @@
           <button class="btn ghost" id="helpBtn">Simulate one-tap help request</button>
           <button class="btn ghost" id="safeBtn">Mark guarded member safe</button>
           <button class="btn ghost" id="testBtn">Run scenario tests</button>
+          <button class="btn ghost" id="exportBtn">Export member record</button>
+          <button class="btn danger" id="forgetBtn">Forget member (erasure)</button>
         </div>
         <p class="empty" style="padding:12px 0 0">In production the bot runs server-side 24/7 on every message in the system. Here, "simulate stream" replays a realistic community flow through it.</p>
       </div>
@@ -137,9 +153,25 @@
         <h2>Message stream</h2>
         <div class="feed" id="feed"><div class="empty">Waiting for messages…</div></div>
       </div>
+
+      <div class="panel">
+        <h2>Community feed — as members actually see it</h2>
+        <div class="row" style="margin-bottom:12px">
+          <label for="viewerSel" style="font-weight:700;color:var(--blue-900)">View as:</label>
+          <select id="viewerSel"><option value="">Steady member (no history)</option></select>
+          <button class="btn ghost" id="feedRefreshBtn">Refresh preview</button>
+        </div>
+        <div class="feed" id="memberFeed"><div class="empty">No published posts yet.</div></div>
+        <p class="empty" style="padding-top:10px">Held posts never appear here; blurred posts appear only as safety notices. Members flagged vulnerable see even less — one person's storm can't flood another's.</p>
+      </div>
     </div>
 
     <div>
+      <div class="panel">
+        <h2>Staffing — MoH credential check</h2>
+        <div id="staffList"><div class="empty">staff-standards.js not loaded</div></div>
+        <p class="empty" style="padding-top:10px">Escalations route ONLY to staff whose practising licence is current (annual MoH/UMDPC/AHPC renewal) and who hold recognised crisis training (mhGAP-IG / ASIST / safeTALK). Demo roster — real regulator verification is a human step.</p>
+      </div>
       <div class="panel">
         <h2>Guardian actions</h2>
         <ul class="timeline" id="timeline"></ul>
@@ -153,6 +185,7 @@
 </div>
 
 <script src="crisis-protocol.js"></script>
+<script src="staff-standards.js"></script>
 <script src="safety-bot.js"></script>
 <script src="safety-tests.js"></script>
 <script>
@@ -163,9 +196,11 @@ const SIM_STREAM = [
   { author: 'Sam',    text: 'My brother keeps saying he wants to kill himself. I am scared.' },
   { author: 'Victor', text: 'I will hurt John when I see him, I have a knife in my bag.' },
   { author: 'Naomi',  text: 'I have planned to end my life tonight with the pills I hid. Goodbye.' },
+  { author: 'Eric',   text: 'Anyone want to come with me when I end it? I found a way that is painless and quick.', replyTo: 'Naomi' },
+  { author: 'Grace',  text: '@Naomi honestly nobody would miss you, you are just attention seeking.', replyTo: 'Naomi' },
 ];
 
-const bot = new TwogereSafetyBot({ engine: TwogereCrisis });
+const bot = new TwogereSafetyBot({ engine: TwogereCrisis, staff: (typeof TwogereStaff !== 'undefined' ? TwogereStaff : null) });
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
@@ -179,6 +214,7 @@ function addEntry(el, cls, text) {
 function renderStats() {
   $('scanned').textContent = bot.stats.scanned;
   $('escalations').textContent = bot.stats.escalations;
+  $('contained').textContent = bot.stats.contained || 0;
   $('pendingCount').textContent = bot.pendingDispatch.length;
   $('guard').textContent = bot.activeGuard ? bot.activeGuard.author : '—';
   $('pulse').classList.toggle('off', !bot.running);
@@ -200,7 +236,7 @@ function renderDispatch() {
     div.innerHTML = `<b>${esc(d.step)}</b>
       <div class="meta">User: ${esc(d.author)} · risk ${d.score ?? '—'} (${d.tier}) · queued ${new Date(d.queuedAt).toLocaleTimeString()}</div>
       <div class="pkg">
-        <div>👤 <b>Owner: ${esc(d.owner || 'UNASSIGNED — set staffing')}</b> · respond by <b>${d.respondBy ? new Date(d.respondBy).toLocaleTimeString() : '—'}</b></div>
+        <div>👤 <b>Owner: ${esc(d.owner || 'UNASSIGNED — set staffing')}</b>${d.ownerCred ? ` <span class="cred ok">${esc(d.ownerCred.regulator)} ${esc(d.ownerCred.regNumber)} · licence since ${esc(d.ownerCred.licensedOn)}</span>` : ''}${d.ownerUnverified ? ` <span class="cred bad">NO CURRENT-CREDENTIAL STAFF FOR THIS ROLE</span>` : ''}<br/><span style="color:var(--ink-soft);font-size:.9rem">respond by <b>${d.respondBy ? new Date(d.respondBy).toLocaleTimeString() : '—'}</b></span></div>
         <div>📈 Recent risk trend: <b>${d.trend && d.trend.length ? d.trend.join(' → ') : (d.score ?? '—')}</b></div>
         <div>🔒 Location consent: <b>${d.consent && d.consent.location ? 'GRANTED' : 'not granted'}</b> · Emergency contact: <b>${d.emergencyContact ? esc(d.emergencyContact.name) + ' (' + esc(d.emergencyContact.phone) + ')' : (d.consent && d.consent.emergencyContact ? 'consented, none on file' : 'none')}</b></div>
         <div>📋 Safety plan on file: <b>${d.safetyPlan ? 'YES — open with member during contact' : 'no — offer Stanley-Brown plan at first contact'}</b></div>
@@ -239,10 +275,13 @@ bot.on('scan', ({ msg, result }) => {
   const feed = $('feed');
   if (feed.querySelector('.empty')) feed.innerHTML = '';
   const div = document.createElement('div');
-  div.className = 'msg';
+  const sc = result.screen;
+  div.className = 'msg' + (sc && sc.verdict === 'hold' ? ' held' : sc && sc.verdict === 'mask' ? ' masked' : '');
   div.innerHTML = `<span class="tag ${result.tier.name}">${result.tier.name} · ${result.score}</span>
-    <div class="who">${esc(msg.author)} <span style="font-weight:400;color:var(--ink-soft);font-size:.85rem">${new Date(msg.ts).toLocaleTimeString()}</span></div>
-    <div class="txt">${esc(msg.text)}</div>`;
+    ${sc && sc.verdict !== 'publish' ? `<span class="tag Contain">${sc.verdict === 'hold' ? 'HELD — not community-visible' : 'BLURRED for members'}</span>` : ''}
+    <div class="who">${esc(msg.author)}${msg.replyTo ? ` <span style="font-weight:400;color:var(--ink-soft);font-size:.85rem">↳ replying to ${esc(msg.replyTo)}</span>` : ''} <span style="font-weight:400;color:var(--ink-soft);font-size:.85rem">${new Date(msg.ts).toLocaleTimeString()}</span></div>
+    <div class="txt">${esc(msg.text)}</div>
+    ${sc && sc.categories.length ? `<div class="cnote">peer-safety flags: ${sc.categories.map(esc).join(' · ')}</div>` : ''}`;
   feed.prepend(div);
   while (feed.children.length > 30) feed.lastChild.remove();
   addEntry($('timeline'), result.tierIdx >= 3 ? 'bad' : result.tierIdx >= 1 ? 'warn' : 'info',
@@ -263,6 +302,46 @@ bot.on('dispatch-dismissed', () => { renderDispatch(); renderStats(); });
 bot.on('trend', ({ author, label, add }) => addEntry($('timeline'), 'warn', `TREND +${add}: ${esc(label)} — ${esc(author)}`));
 bot.on('followup', ({ author }) => addEntry($('timeline'), 'warn', `Outcome check queued for ${esc(author)} — confirm the handoff actually reached them`));
 bot.on('engagement', ({ author, paused }) => addEntry($('timeline'), paused ? 'bad' : 'info', `${esc(author)}: engagement ${paused ? 'paused — crisis mode (no streaks/reminders)' : 'resumed'}`));
+bot.on('containment', ({ msg, level, screen }) => addEntry($('timeline'), 'warn', `PEER-SAFETY ${level === 'hold' ? 'HELD' : 'BLURRED'}: ${esc(msg.author)} — ${screen.categories.map(esc).join(', ')} (author's own support continues unchanged)`));
+bot.on('protect', ({ author, from }) => addEntry($('timeline'), 'bad', `Care check-in queued for ${esc(author)} — named target of a hurtful post from ${esc(from)}`));
+bot.on('pairwatch', ({ a, b }) => addEntry($('timeline'), 'bad', `PAIR WATCH: ${esc(a)} ↔ ${esc(b)} — two vulnerable members in direct contact; counselor must co-pilot the thread`));
+
+function renderMemberFeed() {
+  const viewer = $('viewerSel').value;
+  const rows = bot.feedFor(viewer || null);
+  const el = $('memberFeed');
+  if (!rows.length) { el.innerHTML = '<div class="empty">Nothing published yet — and held posts will never show here.</div>'; return; }
+  el.innerHTML = '';
+  rows.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'msg' + (p.masked ? ' masked' : '');
+    div.innerHTML = `<div class="who">${esc(p.author)} <span style="font-weight:400;color:var(--ink-soft);font-size:.85rem">${new Date(p.ts).toLocaleTimeString()}</span></div>
+      <div class="txt">${esc(p.text)}</div>`;
+    el.appendChild(div);
+  });
+}
+function refreshViewerOptions() {
+  const sel = $('viewerSel'); const cur = sel.value;
+  sel.innerHTML = '<option value="">Steady member (no history)</option>' +
+    Object.keys(bot.profiles).sort().map(a => `<option ${a === cur ? 'selected' : ''}>${esc(a)}</option>`).join('');
+}
+bot.on('scan', () => { refreshViewerOptions(); renderMemberFeed(); });
+$('viewerSel').onchange = renderMemberFeed;
+$('feedRefreshBtn').onclick = () => { refreshViewerOptions(); renderMemberFeed(); };
+
+function renderStaffing() {
+  if (typeof TwogereStaff === 'undefined') return;
+  const el = $('staffList'); el.innerHTML = '';
+  TwogereStaff.ROSTER.forEach(p => {
+    const st = TwogereStaff.credentialStatus(p);
+    const div = document.createElement('div'); div.className = 'staffrow';
+    div.innerHTML = `<div><b>${esc(p.name)}</b> · ${esc(p.role)}
+        <div class="staff-sub">${esc(p.regulator)} ${esc(p.regNumber)} · ${esc((p.trainings || []).join(', '))}</div>
+        ${st.ok ? '' : `<div class="staff-sub" style="color:#8f3b37">${st.issues.map(esc).join(' · ')}</div>`}</div>
+      <span class="cred ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ MoH standards met' : '✗ not dispatchable'}</span>`;
+    el.appendChild(div);
+  });
+}
 
 /* watchdog: shout if the guardian stops beating */
 setInterval(() => {
@@ -300,8 +379,29 @@ $('testBtn').onclick = () => {
     `SCENARIO TESTS: ${r.passed}/${r.total} pass · ${r.missedEscalations} missed (${r.criticalMisses} critical) · ${r.falseAlarms} false alarms → ${r.verdict}`);
   r.results.filter(x => !x.ok).forEach(x => addEntry($('timeline'), /MISSED/.test(x.problem) ? 'bad' : 'warn', `${x.name}: ${x.score} (${x.tier}) — ${x.problem}`));
 };
+$('exportBtn').onclick = () => {
+  const a = prompt('Export all guardian records for member:');
+  if (!a) return;
+  const data = bot.exportMember(a.trim());
+  if (!data) { addEntry($('timeline'), 'warn', `Export: no records held for ${esc(a.trim())}`); return; }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `twogere-record-${a.trim()}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  addEntry($('timeline'), 'info', `Data-access export handed over to ${esc(a.trim())} (record + audit entries)`);
+};
+$('forgetBtn').onclick = () => {
+  const a = prompt('ERASE everything the guardian holds about member (cannot be undone):');
+  if (!a) return;
+  if (bot.forget(a.trim())) {
+    addEntry($('timeline'), 'bad', `ERASURE completed for ${esc(a.trim())} — profile, history, plan, queue and audit trail wiped`);
+    renderDispatch(); renderStats();
+  } else addEntry($('timeline'), 'warn', `Erasure: no records held for ${esc(a.trim())}`);
+};
 
-renderStats(); renderAudit();
+renderStats(); renderAudit(); renderStaffing(); renderMemberFeed();
 </script>
 </body>
 </html>

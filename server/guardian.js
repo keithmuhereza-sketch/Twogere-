@@ -1,6 +1,7 @@
 const path = require('path');
 const TwogereSafetyBot = require(path.join(__dirname, '..', 'safety-bot.js'));
 const TwogereCrisis = require(path.join(__dirname, '..', 'crisis-protocol.js'));
+const TwogereStaff = require(path.join(__dirname, '..', 'staff-standards.js'));
 const groq = require('./groq');
 const { createVaultStore } = require('./secure-store');
 
@@ -29,9 +30,10 @@ const engine = {
     return groq.combine(rules, ai);
   },
   nearestClinic: TwogereCrisis.nearestClinic,
+  screenOutgoing: TwogereCrisis.screenOutgoing,
 };
 
-const bot = new TwogereSafetyBot({ engine: TwogereCrisis, store });
+const bot = new TwogereSafetyBot({ engine: TwogereCrisis, store, staff: TwogereStaff });
 bot.start(2000);
 
 bot.on('scan', ({ msg, result }) => console.log(`[scan] ${msg.author}: score=${result.score} tier=${result.tier.name}`));

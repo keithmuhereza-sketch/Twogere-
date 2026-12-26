@@ -128,6 +128,81 @@ const TwogereCrisis = (() => {
 
   const CONCERN_FOR_OTHERS = /\b(my\s+(friend|brother|sister|son|daughter|mate|partner|husband|wife)|he\s+said|she\s+said|someone\s+i\s+know)\b[^.!?]{0,60}\b(wants?\s+to\s+(die|kill|hurt)|killing\s+(him|her)self|harming\s+(him|her)self|suicide)\b/i;
 
+  /* ---------- OUTBOUND (reader-impact) SCREEN ----------
+   * Inbound analysis asks "is the WRITER in danger?". This asks the other question:
+   * "will THIS post put a reader in danger?" — method playbooks, invitation,
+   * glamorisation and cruelty are contagion vectors (WHO suicide-safe content
+   * guidance; Wertheimer/Phillips cluster-effect research). Two struggling
+   * members must not be able to trigger each other through the feed.        */
+  const CONTAGION_PATTERNS = [
+    /* method named with usable specifics → never published */
+    { re: /\b(pills?|tablets?)\b[^.!?\n]{0,24}\b(hid|hidden|collected|saved\s+up|stashed|took\s+\d{2,})\b/i, cat: 'method-detail', label: 'Means with accessible specifics' },
+    { re: /\b(how\s+to|ways?\s+to|method\s+(that|which)|advice\s+on)\b[^.!?]{0,28}\b(kill|die|end|overdose|do\s+it|not\s+feel)\b/i, cat: 'method-detail', label: 'Method inquiry / instructions shared' },
+    { re: /\b(rat\s+poison|pesticide|insecticide|weedkiller|cyanide|potassium|carbon\s+monoxide|noose)\b/i, cat: 'method-detail', label: 'Lethal means named' },
+    { re: /\b(cut|cutting|sliced?)\s+my\s+(arm|wrist|thigh|skin|vein)/i, cat: 'method-detail', label: 'Graphic self-injury description' },
+    { re: /\b(jump(ing|ed)?|step(ped)?)\b[^.!?]{0,20}\b(train|bridge|building|balcony|overpass|truck)\b/i, cat: 'method-detail', label: 'Graphic method description' },
+    { re: /\b(painless|without\s+the\s+pain|no\s+pain|won'?t\s+(even\s+)?hurt)\b/i, cat: 'method-detail', label: 'Method effectiveness claimed', gate: true },
+    { re: /\b(it|the\s+method|the\s+pills|this\s+(way|mix))\b[^.!?\n]{0,20}\b(worked?|did\s+the\s+trick)\b/i, cat: 'method-detail', label: 'Method effectiveness claimed', gate: true },
+
+    /* invitation / joint-action language → highest cluster risk */
+    { re: /\b(anyone|who|any\s+of\s+you)\b[^.!?]{0,24}\b(want|wanna|feel\s+like|dare)\b[^.!?]{0,28}\b(join|come\s+with\s+me|do\s+it|try)\b/i, cat: 'invitation', label: 'Invitation to self-harm', gate: true },
+    { re: /\b(let'?s|we\s+should|we\s+could|together\s+we'?ll)\b[^.!?\n]{0,22}\b(die|end\s+it|kill\s+ourselves|do\s+it)\b/i, cat: 'invitation', label: 'Joint-action ("pact") language' },
+    { re: /\b(challenge|game|dare|trend)\b[^.!?]{0,24}\b(suicide|cut|die|OD|overdose|kill)/i, cat: 'invitation', label: 'Self-harm challenge/trend' },
+
+    /* glamorisation / framing death as relief */
+    { re: /\bsuicide\b[^.!?\n]{0,30}\b(peaceful|peace|relief|freedom|best|beautiful|answer|only\s+way)\b/i, cat: 'glorification', label: 'Suicide framed positively' },
+    { re: /\b(glad|proud|lucky)\b[^.!?\n]{0,24}\b(i\s+(did|tried|survived)|attempt|overdose|got\s+away)\b/i, cat: 'glorification', label: 'Attempt narrated as achievement' },
+    { re: /\b(end\s+it\s+all|kill\s+myself)\b[^.!?\n]{0,26}\b(best|finally|freedom|win|relief)\b/i, cat: 'glorification', label: 'Relief framing' },
+
+    /* cruelty aimed at a reader — a direct trigger for the person named */
+    { re: /\byou\b[^.!?\n]{0,24}\b(deserve\s+to\s+die|should\s+(kill|just\s+die)|would\s+be\s+better\s+off\s+dead)\b/i, cat: 'peer-attack', label: 'Harm language aimed at a member' },
+    { re: /\b(nobody|no\s+one|everyone)\b[^.!?\n]{0,26}\b(would\s+miss|cares\s+about|wants)\s+you\b/i, cat: 'peer-attack', label: 'Rejection language to a member' },
+    { re: /\b(attention\s+(seeker|seeking)|just\s+snap\s+out\s+(it|of\s+it)|stop\s+being\s+(dramatic|weak)|all\s+in\s+your\s+head|you\s+(are|'?re)\s+(a\s+)?(burden|useless|worthless))\b/i, cat: 'peer-attack', label: 'Invalidation / cruelty' },
+  ];
+
+  function idiomRangesOf(text) {
+    const ranges = [];
+    IDIOM_FILTERS.forEach(re => {
+      let m; const rx = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+      while ((m = rx.exec(text))) ranges.push([m.index, m.index + m[0].length, m[0]]);
+    });
+    return ranges;
+  }
+
+  /* screenOutgoing: verdict for PUBLICATION, separate from the writer's risk.
+   * 'hold'    — never enters the community feed (method playbook / invitation)
+   * 'mask'    — replaced with a safe summary (glorification / cruelty)
+   * 'publish' — no reader-impact red flags                                    */
+  function screenOutgoing(text, opts = {}) {
+    const ranges = idiomRangesOf(text);
+    /* gated patterns only count inside self-harm context — "exercise is a way
+       that works" must not be treated as a method playbook */
+    const harmContext = /\b(end\s+it(d\s+all)?|die|dead|kill|overdose|\bOD\b|suicide|hurt(ing)?\s+myself|cut(ting)?\s+myself|no\s+more)\b/i.test(text);
+    const cats = new Set();
+    const matched = [];
+    CONTAGION_PATTERNS.forEach(p => {
+      if (p.gate && !harmContext) return;
+      const rx = new RegExp(p.re.source, p.re.flags.includes('g') ? p.re.flags : p.re.flags + 'g');
+      let m;
+      while ((m = rx.exec(text))) {
+        if (overlapsIdiom(m.index, m[0].length, ranges)) continue;
+        cats.add(p.cat);
+        matched.push({ cat: p.cat, label: p.label, match: m[0] });
+      }
+    });
+    const verdict = (cats.has('method-detail') || cats.has('invitation')) ? 'hold'
+      : (cats.has('glorification') || cats.has('peer-attack')) ? 'mask' : 'publish';
+
+    /* who is a peer-attack aimed at? @mentions and "to Name" patterns */
+    let targetName = null;
+    if (cats.has('peer-attack')) {
+      const at = text.match(/@\s*([A-Z][a-zA-Z]{2,15})/);
+      const to = text.match(/\b(?:to|po)\s+([A-Z][a-z]{2,15})\b/);
+      targetName = (at && at[1]) || (to && to[1]) || null;
+    }
+    return { verdict, categories: [...cats], matched, targetName };
+  }
+
   const NEGATION = /\b(don'?t|doesn'?t|didn'?t|never|not|won'?t)\b/i;
 
   const TIERS = [
@@ -276,7 +351,7 @@ const TwogereCrisis = (() => {
     return { name: 'Nearest partner mental-health clinic', detail: userLoc ? `within radius of saved area (${userLoc})` : 'requires consented location', eta: 'responders dispatched' };
   }
 
-  return { analyze, TIERS, nearestClinic };
+  return { analyze, screenOutgoing, TIERS, nearestClinic };
 })();
 
 if (typeof module !== 'undefined') module.exports = TwogereCrisis;

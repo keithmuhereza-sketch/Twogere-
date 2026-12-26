@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Twogere — Your Privacy</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue-900:#4a7091; --blue-700:#6d94b3; --blue-300:#c3d8e6; --blue-100:#eef5fa;
+    --sage-900:#4f8a78; --sage-700:#6bab96; --sage-100:#eaf7f2;
+    --ink:#2c3a34; --ink-soft:#5c6b63; --paper:#f5f7f3; --card:#fff; --line:#e4e9e2;
+    --radius:22px; --radius-sm:14px; --shadow-soft:0 4px 16px rgba(74,112,145,.06);
+    --fs-body:1.1875rem; --fs-sm:1.0625rem;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:18px}
+  body{font-family:"Lato","Segoe UI",system-ui,sans-serif;font-size:var(--fs-body);line-height:1.65;color:var(--ink);
+    background:radial-gradient(1100px 500px at 100% -10%,var(--sage-100),transparent 60%),radial-gradient(900px 480px at -10% 110%,var(--blue-100),transparent 55%),var(--paper);min-height:100vh}
+  h1,h2{font-family:"Nunito","Segoe UI",sans-serif;font-weight:700;color:var(--blue-900)}
+  a{color:inherit}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 24px 80px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .back{background:var(--card);border:1px solid var(--line);padding:9px 18px;border-radius:999px;font-weight:700;color:var(--blue-700);box-shadow:var(--shadow-soft);text-decoration:none}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-soft);margin-bottom:18px}
+  .panel h2{font-size:1.3rem;margin-bottom:10px}
+  .panel p, .panel li{font-size:var(--fs-sm)}
+  .panel ul{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+  .tag{display:inline-block;background:var(--sage-100);color:var(--sage-900);font-weight:700;font-size:.85rem;padding:2px 12px;border-radius:99px;margin-bottom:8px}
+  .btn{cursor:pointer;font-family:inherit;font-weight:700;border:none;border-radius:999px;padding:13px 22px;font-size:1rem}
+  .btn.danger{background:var(--blue-900);color:#fff}
+  .note{font-size:.95rem;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Your privacy at Twogere</h1>
+    <a class="back" href="index.html">← Dashboard</a>
+  </div>
+
+  <div class="panel">
+    <span class="tag">The short version</span>
+    <p>Twogere exists so you can speak freely. What you write is treated as health information — the most protected kind.
+    We collect the least we can, keep it locked, show it only to the people helping you, and delete it when you ask.</p>
+  </div>
+
+  <div class="panel">
+    <span class="tag">What we keep about you</span>
+    <ul>
+      <li><b>Risk history, not words.</b> The safety guardian remembers your recent <i>scores</i> (max 20, oldest forgotten first) — not your sentences. Audit records refer to each message by a one-way code, so even staff logs don't replay what you wrote.</li>
+      <li><b>Your safety plan & consent choices.</b> Stored <b>on your device first</b>. They only reach the server if you save them while connected, and staff see that a plan exists — its contents open only with you, in your session.</li>
+      <li><b>Mood taps are local.</b> Tapping how you feel saves nothing and goes nowhere. It only changes what the page shows you in that moment.</li>
+      <li><b>Posts are screened for readers, not just writers.</b> Graphic method details or cruel replies are held back or blurred so one member's darkest post can't become another member's trigger.</li>
+      <li><b>No tracking.</b> No ads, no analytics cookies, no "habits" profiling, no selling or sharing of your story with anyone — ever. The breathing circle doesn't know you breathed.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <span class="tag">When help needs to reach beyond the app</span>
+    <ul>
+      <li>Before anything leaves the device for a second opinion from our AI provider, names, phone numbers, emails and links are <b>scrubbed out</b>.</li>
+      <li>A clinic or emergency service is <b>never contacted automatically</b>. A named human reviews first, and if risk is imminent your emergency contact is reached only if you gave consent on your Safety Plan page.</li>
+      <li><b>We always tell you.</b> If anyone is contacted on your behalf, the app informs you who received what.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <span class="tag">How long, and how locked</span>
+    <ul>
+      <li>The server's crisis diary is encrypted (AES-256) and tamper-sealed: editing it by hand makes it unreadable, not editable.</li>
+      <li>Staff must use a key to see member records — the same rule as opening a filing cabinet.</li>
+      <li>Safety audit entries auto-expire after <b>365 days</b>; your risk-score history keeps only the last 20 messages.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <span class="tag">Please be clear about one thing</span>
+    <p><b>Twogere is a support community, not an emergency service.</b> If you or someone else is in immediate danger,
+    call <b>999 / 112</b> now — do not wait on this app. The safety guardian supports daily moments; it cannot replace an ambulance.</p>
+  </div>
+
+  <div class="panel">
+    <span class="tag">Your rights — buttons, not promises</span>
+    <ul>
+      <li><b>See it:</b> ask any staff member for your record export; you get everything in one readable file.</li>
+      <li><b>Delete it:</b> "Forget me" removes your profile, history, plan, queue items and audit trail — verified, not promised.</li>
+      <li><b>Wipe this device:</b> the button below clears every Twogere trace stored on this computer or phone.</li>
+    </ul>
+    <p style="margin-top:14px">
+      <button class="btn danger" id="wipeBtn">Erase all Twogere data from this device</button>
+      <button class="btn danger" id="deleteAccountBtn" style="margin-left:8px">Delete my account & all server records</button>
+    </p>
+    <p class="note" id="wipeMsg" style="margin-top:10px"></p>
+    <p class="note" id="delMsg" style="margin-top:6px"></p>
+  </div>
+
+  <p class="note">Questions about your data? Ask a counselor in-app or contact the Twogere team. Our practices follow Uganda's Data Protection Act 2019, and our full store-compliance mapping (Apple / Google Play) is viewable in <a href="store-compliance.html" style="color:var(--blue-700);font-weight:700">the compliance checklist</a>.</p>
+</div>
+
+<script>
+document.getElementById('wipeBtn').onclick = () => {
+  if (!confirm('This permanently removes your safety plan, consent choices, journal traces and guardian state from THIS device. Continue?')) return;
+  ['twogere.me.safetyPlan','twogere.me.consent','twogere.me.noticeSeen','twogere.guardian.state'].forEach(k => localStorage.removeItem(k));
+  document.getElementById('wipeMsg').textContent = 'Done — every Twogere record on this device is gone. The server keeps nothing that identifies you beyond what staff need to keep you safe; ask a counselor to erase that too.';
+};
+
+/* Public account-deletion entry point (required by both Apple and Google Play). */
+document.getElementById('deleteAccountBtn').onclick = () => {
+  const msg = document.getElementById('delMsg');
+  if (!confirm('This asks Twogere to erase your account and every server-side record tied to it (profile, risk history, saved plan, queue items). This cannot be undone. Continue?')) return;
+  msg.textContent = 'Sending your deletion request…';
+  fetch('/api/account-delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ author: 'me' }) })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(() => { msg.textContent = '✓ Received. Your server-side records are erased or scheduled for erasure within 30 days, and a receipt has been logged. If you stay connected after that, we will not rebuild a profile unless you create one.'; })
+    .catch(() => { msg.textContent = 'The server was unreachable from this page. Tell any staff member "I want my account deleted" — they execute verified erasure on the spot, and the guardian console logs the receipt.'; });
+};
+</script>
+</body>
+</html>

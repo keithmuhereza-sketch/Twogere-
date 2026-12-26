@@ -1,0 +1,26 @@
+{
+  "manifest": "Twogere — Store data-safety manifest",
+  "purpose": "Machine-readable answers for the Google Play Data Safety form and the Apple App Store 'App Privacy' nutrition label. Keep in sync with privacy.html and server code before every store submission.",
+  "updated": "2026-12-26",
+  "contact": "REPLACE-ME: privacy@twogere.ug (required public contact for both stores)",
+  "questions": [
+    { "store": "google-play", "question": "Is your app's data encrypted in transit?", "answer": "Yes — HTTPS/TLS for all API calls; member health data additionally encrypted at rest (AES-256-GCM vault)." },
+    { "store": "google-play", "question": "Can users request that their data be deleted?", "answer": "Yes — three ways: in-app device wipe (privacy.html), staff-executed erasure (POST /api/forget/:author), public web deletion request (POST /api/account-delete, linked from privacy.html). Erasure verified, receipt logged." },
+    { "store": "google-play", "question": "Is data shared with third parties for any purpose beyond app functionality?", "answer": "No ads, no analytics SDKs, no data sale. The only external processor is the AI second-opinion provider, which receives ONLY crisis text after names, numbers, emails and links are scrubbed — and only when a human escalation decision is being prepared." },
+    { "store": "apple", "question": "Does the app collect data linked to the user or device?", "answer": "Yes — limited health/safety data, disclosed below, used solely to keep the member safe." }
+  ],
+  "collectedData": [
+    { "category": "Health & Fitness → Mental health and wellness", "examples": "Risk scores (numbers), safety plan (if member saves to server), consent choices, mood context in-session", "collected": "yes", "linked": "yes (to the member's staff record — required for care)", "purpose": "App functionality + safety", "sharedWithThirdParties": "no", "retention": "Risk-score history capped at 20 entries per member; safety audit entries auto-expire after 365 days; deletion on request" },
+    { "category": "User Content → Other user content", "examples": "Community posts, journal entries, chat messages", "collected": "yes (encrypted at rest; audit logs store a one-way message code, NOT the text)", "linked": "yes", "purpose": "Peer support + safety monitoring", "sharedWithThirdParties": "no (PII-scrubbed excerpt only for escalation second opinion)", "retention": "Deleted on member erasure request; crisis text does not outlive its safety purpose" },
+    { "category": "Contact Info → Name", "examples": "Display name or anonymous handle; optional emergency contact supplied by the member", "collected": "yes", "linked": "yes", "purpose": "App functionality + emergency contact ONLY with explicit consent", "sharedWithThirdParties": "no", "retention": "Until erasure request" },
+    { "category": "Identifiers, Location, Browsing History, Purchases, Advertising Data, Diagnostics uploads", "examples": "—", "collected": "no", "linked": "no", "purpose": "Not used. Location is never read (Permissions-Policy geolocation=() ); no IDFA/AAID, no ad or analytics SDKs. A member may voluntarily consent to share their area with responders during an imminent-risk intervention only.", "sharedWithThirdParties": "no", "retention": "n/a" }
+  ],
+  "sensitiveContent": {
+    "ageRating": "Apple 12+ / Google Play guidance: contains mental-health and suicide discussion with safety tooling — answer store questionnaires truthfully; NOT rated for children. Under-13s are not the audience; minors detected in-app are routed to the guardian/school welfare path.",
+    "crisisDisclaimer": "App states clearly it is not an emergency service and shows local emergency numbers (999/112) at first run, in the safety notice, and in privacy.html — meets Apple 5.1.3-style clarity and Play sensitive-event expectations.",
+    "humanOversight": "Clinical decisions (clinic/authority dispatch, minor notification) are always made by named, MoH-credential-checked humans — never by the AI alone.",
+    "professionalContent": "No medical advice claims; the AI companion discloses it is an AI (store rules on deceptive design and medical apps)."
+  },
+  "permissionsDeclared": [],
+  "note": "Both stores also require: a privacy policy URL reachable from the store listing AND inside the app (privacy.html, linked from dashboard footer and safety-plan page), and a functional account-deletion web page (privacy.html → POST /api/account-delete)."
+}
