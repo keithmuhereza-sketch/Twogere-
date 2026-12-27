@@ -98,14 +98,34 @@
     <p class="note" id="delMsg" style="margin-top:6px"></p>
   </div>
 
+  <div class="panel">
+    <span class="tag">Screen lock</span>
+    <p>Your dashboard can sit behind a passcode + 6-digit confirmation on this device —
+    anyone borrowing your phone sees the lock, never your journal or plan.</p>
+    <p style="margin-top:12px">
+      <a class="btn danger" style="text-decoration:none;display:inline-block" href="auth.html?manage=1">Set / change passcode</a>
+      <button class="btn danger" id="removeLockBtn" style="margin-left:8px">Turn off screen lock</button>
+    </p>
+    <p class="note" id="lockMsg" style="margin-top:10px"></p>
+  </div>
+
   <p class="note">Questions about your data? Ask a counselor in-app or contact the Twogere team. Our practices follow Uganda's Data Protection Act 2019, and our full store-compliance mapping (Apple / Google Play) is viewable in <a href="store-compliance.html" style="color:var(--blue-700);font-weight:700">the compliance checklist</a>.</p>
 </div>
 
 <script>
 document.getElementById('wipeBtn').onclick = () => {
   if (!confirm('This permanently removes your safety plan, consent choices, journal traces and guardian state from THIS device. Continue?')) return;
-  ['twogere.me.safetyPlan','twogere.me.consent','twogere.me.noticeSeen','twogere.guardian.state'].forEach(k => localStorage.removeItem(k));
+  ['twogere.me.safetyPlan','twogere.me.consent','twogere.me.noticeSeen','twogere.guardian.state','twogere.lock'].forEach(k => localStorage.removeItem(k));
+  sessionStorage.removeItem('twogere.unlocked');
   document.getElementById('wipeMsg').textContent = 'Done — every Twogere record on this device is gone. The server keeps nothing that identifies you beyond what staff need to keep you safe; ask a counselor to erase that too.';
+};
+
+document.getElementById('removeLockBtn').onclick = () => {
+  if (!localStorage.getItem('twogere.lock')) { document.getElementById('lockMsg').textContent = 'No screen lock is set on this device.'; return; }
+  if (!confirm('Turn off the screen lock? Your data stays; the dashboard simply opens without a passcode.')) return;
+  localStorage.removeItem('twogere.lock');
+  sessionStorage.setItem('twogere.unlocked', '1');
+  document.getElementById('lockMsg').textContent = 'Screen lock is off. Set it again any time from this page.';
 };
 
 /* Public account-deletion entry point (required by both Apple and Google Play). */

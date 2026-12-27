@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Twogere — Your Safe Space</title>
+<title>Twogere — Dashboard</title>
 <link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -115,11 +115,6 @@
   .greeting h1{font-size:var(--fs-xl);color:var(--blue-900)}
   .greeting p{color:var(--ink-soft);font-size:var(--fs-sm);margin-top:4px}
   .top-actions{display:flex;align-items:center;gap:14px}
-  .icon-btn{
-    width:52px;height:52px;border-radius:50%;background:var(--card);
-    border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;
-    box-shadow:var(--shadow-soft);color:var(--blue-700);
-  }
   .avatar{
     display:flex;align-items:center;gap:12px;background:var(--card);
     border:1px solid var(--line);padding:8px 16px 8px 8px;border-radius:999px;box-shadow:var(--shadow-soft);
@@ -140,9 +135,8 @@
     background:linear-gradient(90deg,rgba(49,73,90,.78) 0%,rgba(49,73,90,.45) 45%,rgba(49,73,90,.05) 100%);
   }
   .hero-body{position:relative;z-index:2;padding:38px;color:#f4f8fa;max-width:640px}
-  .hero-body .eyebrow{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sage-300);margin-bottom:10px}
   .hero-body h2{font-size:var(--fs-hero);color:#fff;line-height:1.1;text-shadow:0 2px 14px rgba(0,0,0,.25)}
-  .hero-body p{font-size:var(--fs-lg);margin-top:14px;color:#e7eff4;font-style:italic;font-family:"Lato","Segoe UI",sans-serif}
+  .hero-body p{font-size:var(--fs-body);margin-top:14px;color:#e7eff4}
   .hero-cta{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--sage-500);color:var(--blue-900);font-weight:700;padding:14px 24px;border-radius:999px;box-shadow:var(--shadow-soft);cursor:pointer;border:none;font-family:inherit;font-size:var(--fs-body)}
   .hero-cta:hover{filter:brightness(1.06)}
 
@@ -155,10 +149,9 @@
   .mood-btn{
     flex:1 1 120px;min-width:110px;cursor:pointer;font-family:inherit;
     background:var(--paper);border:2px solid var(--line);border-radius:var(--radius-sm);
-    padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;
-    font-size:var(--fs-sm);color:var(--ink);transition:all .16s ease;
+    padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;
+    font-size:var(--fs-sm);font-weight:700;color:var(--ink);transition:all .16s ease;
   }
-  .mood-btn .face{font-size:2.1rem;line-height:1}
   .mood-btn:hover{border-color:var(--blue-300);transform:translateY(-2px)}
   .mood-btn.sel{border-color:var(--sage-500);background:var(--sage-100);box-shadow:var(--shadow-soft)}
   .mood-note{margin-top:16px;font-size:var(--fs-sm);color:var(--sage-900);min-height:1.4em}
@@ -179,7 +172,6 @@
   .card p{color:var(--ink-soft);font-size:var(--fs-sm)}
   .card .link{margin-top:auto;font-weight:700;color:var(--blue-700);display:inline-flex;align-items:center;gap:8px}
   .card .link:hover{color:var(--sage-700)}
-  .pill{align-self:flex-start;background:var(--sage-100);color:var(--sage-900);font-size:.82rem;padding:4px 12px;border-radius:999px;font-weight:700}
 
   /* ---------- Lower two-column ---------- */
   .lower{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:22px}
@@ -280,6 +272,17 @@
 </style>
 </head>
 <body>
+<script>
+/* Screen-lock gate: if a passcode is set and this browser session hasn't
+   unlocked yet, the dashboard is not rendered to onlookers — auth.html is.
+   If storage itself is unavailable (blocked on file:// in some browsers),
+   fail open rather than crash the page — auth.html explains the limitation. */
+try {
+  if (localStorage.getItem('twogere.lock') && sessionStorage.getItem('twogere.unlocked') !== '1') {
+    location.replace('auth.html');
+  }
+} catch (e) {}
+</script>
 
 <!-- Loading splash: a drop lands on a pond, ripples spread, the logo surfaces.
      Click anywhere to skip. Sound is a gentle synthesized chime that fades out
@@ -293,7 +296,7 @@
   <div class="plop"></div>
   <img class="logo" src="assets/logo.jpeg" alt="" />
   <div class="sw">Twogere</div>
-  <div class="st">you don't have to carry it alone</div>
+  <div class="st">a peer support community</div>
 </div>
 
 <script>
@@ -317,48 +320,26 @@
       if (!AC) return;
       const ctx = new AC();
       const master = ctx.createGain();
-      master.gain.value = 1;
+      master.gain.value = 0.8;
       master.connect(ctx.destination);
       const t0 = ctx.currentTime + 0.9; // exactly when the drop hits the water
 
-      /* the drop itself: air rushes down in pitch, water rings — a "plink",
-         not a chime: fast sweep, hollow resonance, no musical chord */
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(950, t0);
-      o.frequency.exponentialRampToValueAtTime(130, t0 + 0.09);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38);
-      o.connect(g); g.connect(master);
-      o.start(t0); o.stop(t0 + 0.45);
-
-      /* hollow water resonance ringing on impact */
-      const ping = ctx.createOscillator(), pg = ctx.createGain();
-      const res = ctx.createBiquadFilter(); res.type = 'bandpass'; res.frequency.value = 1500; res.Q.value = 6;
-      ping.type = 'triangle';
-      ping.frequency.setValueAtTime(1500, t0);
-      ping.frequency.exponentialRampToValueAtTime(850, t0 + 0.12);
-      pg.gain.setValueAtTime(0.0001, t0);
-      pg.gain.exponentialRampToValueAtTime(0.06, t0 + 0.008);
-      pg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-      ping.connect(res); res.connect(pg); pg.connect(master);
-      ping.start(t0); ping.stop(t0 + 0.3);
-
-      /* the pool: low rumble + soft spreading ripples that fade as the dashboard appears */
-      const len = Math.floor(ctx.sampleRate * 1.8);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-      const n = ctx.createBufferSource(); n.buffer = buf;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(2400, t0);
-      lp.frequency.exponentialRampToValueAtTime(420, t0 + 1.4);
-      const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0.07, t0);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.8);
-      n.connect(lp); lp.connect(ng); ng.connect(master);
-      n.start(t0);
+      /* a small wind-chime motif: three soft bell notes, gently spaced,
+         each a pure sine with a quiet octave shimmer — calming, not musical */
+      const bell = (freq, at, level, decay) => {
+        [[freq, level], [freq * 2, level * 0.25]].forEach(([f, lv]) => {
+          const os = ctx.createOscillator(), ga = ctx.createGain();
+          os.type = 'sine'; os.frequency.value = f;
+          ga.gain.setValueAtTime(0.0001, at);
+          ga.gain.exponentialRampToValueAtTime(lv, at + 0.03);
+          ga.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+          os.connect(ga); ga.connect(master);
+          os.start(at); os.stop(at + decay + 0.05);
+        });
+      };
+      bell(523.25, t0,        0.09, 1.1);   // C5
+      bell(659.25, t0 + 0.28, 0.075, 1.2);  // E5
+      bell(783.99, t0 + 0.56, 0.06, 1.6);   // G5 — longest, softest tail
 
       const shut = setTimeout(() => { try { ctx.close(); } catch (e) {} }, 5600);
       sp.addEventListener('click', () => { clearTimeout(shut); try { ctx.close(); } catch (e) {} });
@@ -385,7 +366,7 @@
         <img class="brand-logo" src="assets/logo.jpeg" alt="Twogere — two voices in one circle" />
         <div>
           <div class="brand-name">Twogere</div>
-          <div class="brand-tag">a place to be heard</div>
+          <div class="brand-tag">peer support community</div>
         </div>
       </div>
 
@@ -421,6 +402,10 @@
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 4-5"/></svg>
           My Progress
         </a>
+        <a href="auth.html?manage=1">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Screen Lock
+        </a>
         <a href="#">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6H12l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h3l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13a7 7 0 0 0 .1-1z"/></svg>
           Settings
@@ -445,13 +430,10 @@
       </div>
       <div class="topbar">
         <div class="greeting">
-          <h1>Good morning, Keith</h1>
-          <p id="today">Wednesday, 23 December 2026 · Take today one gentle step at a time.</p>
+          <h1>Hello, Keith</h1>
+          <p id="today">Wednesday, 23 December 2026</p>
         </div>
         <div class="top-actions">
-          <button class="icon-btn" title="Notifications">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          </button>
           <div class="avatar">
             <div class="pic">K</div>
             <b>Keith</b>
@@ -463,11 +445,10 @@
       <section class="hero">
         <img src="assets/mountain.jpg" alt="A calm mountain range at sunrise, above a soft sea of clouds" />
         <div class="hero-body">
-          <div class="eyebrow">Your safe space</div>
-          <h2>Every voice matters here.</h2>
-          <p>"After the storm, the mountain still stands — and so will you."</p>
+          <h2>Check in, read, or talk to someone.</h2>
+          <p>Peer support, a private journal, and counselors with verified credentials — at your pace.</p>
           <button class="hero-cta" onclick="document.getElementById('moodSection').scrollIntoView({behavior:'smooth'})">
-            How are you feeling today?
+            How are you feeling right now?
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
         </div>
@@ -477,15 +458,15 @@
       <section class="mood" id="moodSection">
         <div class="mood-head">
           <div>
-            <p>No wrong answers. Just notice where you are right now. <span style="color:var(--sage-900);font-weight:700">Your taps stay on this device — nothing is saved or sent.</span></p>
+            <p>Notice where you are right now. <span style="color:var(--sage-900);font-weight:700">This only changes what the page shows you — your taps are never saved or sent.</span></p>
           </div>
         </div>
         <div class="moods" id="moods">
-          <button class="mood-btn" data-msg="It takes courage to name a hard day. We're here with you."><span class="face">😔</span>Struggling</button>
-          <button class="mood-btn" data-msg="Low is okay. Be gentle with yourself today."><span class="face">😕</span>Low</button>
-          <button class="mood-btn" data-msg="Neutral days count too. Thank you for showing up."><span class="face">😐</span>Okay</button>
-          <button class="mood-btn" data-msg="A little lighter — wonderful. Savor this."><span class="face">🙂</span>Better</button>
-          <button class="mood-btn" data-msg="Joy is worth honoring. Well done getting here."><span class="face">😊</span>Good</button>
+          <button class="mood-btn" data-msg="Okay. If it gets heavier, the green button reaches a person immediately.">Struggling</button>
+          <button class="mood-btn" data-msg="Okay. Take the day as it comes — everything below stays available.">Low</button>
+          <button class="mood-btn" data-msg="Good. Nothing else needed here; pick up any tool below if you want.">Okay</button>
+          <button class="mood-btn" data-msg="Good. If there's something you've been putting off, a lighter day is the time.">Better</button>
+          <button class="mood-btn" data-msg="Good. Notice what's contributing — it helps on harder days.">Good</button>
         </div>
         <p class="mood-note" id="moodNote"></p>
       </section>
@@ -496,9 +477,8 @@
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <span class="pill">Confidential</span>
           <h3>Talk to a Professional</h3>
-          <p>Connect with trained, compassionate counselors through private text, voice or video sessions — whenever you need to be heard.</p>
+          <p>Private text sessions with counselors whose credentials are checked against Uganda's health regulators (UMDPC, AHPC, MoH).</p>
           <a class="link" href="#">Find a counselor
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -508,9 +488,8 @@
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M15 15h2a4 4 0 0 1 4 4v2"/></svg>
           </div>
-          <span class="pill">Peer support</span>
           <h3>Join Peer Circles</h3>
-          <p>Share your story with people who truly understand. Moderated, kind, and anonymous by default — and every post is safety-screened for its <i>readers</i>, so one member's storm can't become another's trigger.</p>
+          <p>Small moderated groups, anonymous by default. Posts are screened for graphic method details and attacks between members before anyone reads them.</p>
           <a class="link" href="#">Browse circles
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -520,9 +499,8 @@
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 12h8M8 16h6"/></svg>
           </div>
-          <span class="pill">Private</span>
           <h3>My Journal</h3>
-          <p>A quiet page for unfiltered thoughts. Track patterns over time and watch your own gentle progress unfold.</p>
+          <p>A private page for unfiltered notes. Entries stay on this device unless you choose to save them.</p>
           <a class="link" href="#">Write today
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -532,9 +510,8 @@
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
           </div>
-          <span class="pill">In the moment</span>
           <h3>Calm & Grounding</h3>
-          <p>Breathing exercises, grounding techniques and short guided sessions to steady you when things feel heavy.</p>
+          <p>Breathing exercises and grounding techniques for the middle of a hard moment.</p>
           <a class="link" href="#">Start a session
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -544,32 +521,33 @@
       <!-- Lower panels -->
       <div class="lower">
         <div class="panel">
+          <h3>Start here</h3>
           <div class="list">
-            <div class="list-item">
-              <div class="li-avatar" style="background:var(--blue-500)">SA</div>
-              <div class="li-body"><b>Sarah A. — Licensed Counselor</b><span>Available now · replies in ~2 min</span></div>
-            </div>
-            <div class="list-item">
-              <div class="li-avatar" style="background:var(--sage-700)">Morning Circle</div>
-              <div class="li-body"><b>Peer circle: "Small Wins"</b><span>12 members feeling low-to-hopeful today</span></div>
-            </div>
-            <div class="list-item">
-              <div class="li-avatar" style="background:var(--blue-700)">DM</div>
-              <div class="li-body"><b>Message from Daniel</b><span>"Your post last week really helped me. Thank you."</span></div>
-            </div>
+            <a class="list-item" href="safety-plan.html" style="text-decoration:none;color:inherit">
+              <div class="li-avatar" style="background:var(--blue-500)">SP</div>
+              <div class="li-body"><b>My Safety Plan</b><span>Write down what helps and who to call — before you need it.</span></div>
+            </a>
+            <a class="list-item" href="privacy.html" style="text-decoration:none;color:inherit">
+              <div class="li-avatar" style="background:var(--sage-700)">PV</div>
+              <div class="li-body"><b>Your privacy, in plain words</b><span>What's kept, how long, and how to erase it.</span></div>
+            </a>
+            <a class="list-item" href="auth.html?manage=1" style="text-decoration:none;color:inherit">
+              <div class="li-avatar" style="background:var(--blue-700)">SL</div>
+              <div class="li-body"><b>Screen lock</b><span>Put the dashboard behind a passcode on this device.</span></div>
+            </a>
           </div>
         </div>
 
         <div class="panel">
           <div class="breathe">
             <div class="breath-circle" id="breath">Breathe</div>
-            <p>Follow the circle — in for 4, out for 4. A moment of calm is always allowed.</p>
+            <p>Follow the circle — in for 4, out for 4.</p>
           </div>
         </div>
       </div>
 
       <footer>
-        <b>Twogere</b> — you don't have to carry it alone. This space is private and judgment-free.<br/>
+        <b>Twogere</b> — a peer support community.<br/>
         <small style="color:var(--ink-soft)">Twogere is a support community, not an emergency service. In immediate danger, call <b>999 / 112</b> now.</small><br/>
         <a href="privacy.html" style="color:var(--blue-700);font-weight:700">Your privacy, in plain words →</a>
       </footer>
@@ -595,13 +573,15 @@
   // Live date
   const d = new Date();
   document.getElementById('today').textContent =
-    d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}) +
-    ' · Take today one gentle step at a time.';
+    d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 
-  // Safety transparency notice (dismissal remembered)
+  // Safety transparency notice (dismissal remembered where storage allows)
   const notice = document.getElementById('safetyNotice');
-  if (localStorage.getItem('twogere.me.noticeSeen')) notice.classList.add('hidden');
-  document.getElementById('noticeClose').onclick = () => { notice.classList.add('hidden'); localStorage.setItem('twogere.me.noticeSeen','1'); };
+  try { if (localStorage.getItem('twogere.me.noticeSeen')) notice.classList.add('hidden'); } catch (e) {}
+  document.getElementById('noticeClose').onclick = () => {
+    notice.classList.add('hidden');
+    try { localStorage.setItem('twogere.me.noticeSeen', '1'); } catch (e) {}
+  };
 
   // One-tap human request — works through the backend when running; the route
   // to a person must never depend on the classifier or the server being up.
@@ -609,8 +589,8 @@
     fetch('/api/help', { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ author:'me', note:'One-tap help request from dashboard' }) })
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then(() => alert('A person has been alerted and is coming to you now.\n\nStay in the app — you are not alone.\n\nIf you are in immediate danger, call your local emergency number (999/112).'))
-      .catch(() => alert('You are not alone.\n\nIf you are in immediate danger, contact your local emergency number (999/112).\n\nTwogere crisis line is available 24/7 — a trained responder will listen. Tell any staff member you pressed this button and your place in the queue is kept.'));
+      .then(() => alert('Request sent — a person has been alerted and the clock is running on their response.\n\nStay in the app.\n\nIf you are in immediate danger, call 999 / 112 now.'))
+      .catch(() => alert('The server was unreachable from this page — your request was not logged.\n\nIf you are in immediate danger, call 999 / 112 now.\n\nOtherwise, tell any staff member you pressed this button — they will bring you to the duty counselor on the spot.'));
   };
 
   // Crisis mode: staff-side engagement pause (streaks, nudges) while a High+ watch is open
@@ -621,7 +601,7 @@
       document.getElementById('moodSection').classList.add('paused');
       const cm = document.createElement('div');
       cm.className = 'crisis-mode';
-      cm.innerHTML = '🕊️ <b>A counselor is with you.</b> Daily prompts and reminders are paused for now — your journal and grounding tools stay open. Message them anytime with the green button.';
+      cm.innerHTML = '<b>A counselor is with you.</b> Daily prompts and reminders are paused for now — your journal and grounding tools stay open. Reach them anytime with the green button.';
       document.getElementById('moodSection').prepend(cm);
     }
   } catch (e) {}
