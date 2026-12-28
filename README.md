@@ -20,7 +20,7 @@ Twogere combines a member dashboard (mood check-in, journal, safety plan, breath
 - Retention enforced in code: audit entries expire after 365 days, risk-score history keeps 20 entries.
 - Verified account deletion and data export (`/api/account-delete`, `/api/forget/:author`, `/api/export/:author`) — the receipts are logged.
 - No ads, no analytics, no trackers, no geolocation/camera/microphone permissions.
-- Optional device **screen lock** ([auth.html](auth.html)): PBKDF2-hashed passcode + 6-digit confirmation, rate-limited, with lock management from the privacy page.
+- Optional device **screen lock** ([auth.html](auth.html)): PBKDF2-hashed passcode, rate-limited, with lock management from the privacy page.
 - Plain-language policy in [privacy.html](privacy.html); store-rule mapping in [store-compliance.html](store-compliance.html); Data-Safety / nutrition-label answers in [store/datasafety.json](store/datasafety.json).
 
 ## Running it
@@ -46,7 +46,7 @@ node index.js            # http://localhost:3000
 |---|---|
 | `index.html` | Member dashboard: mood check-in, tools, peer circles, one-tap help |
 | `safety-plan.html` | Stanley-Brown safety plan, stored on-device, shareable with a counselor |
-| `auth.html` | Screen-lock gate (passcode + confirmation code) |
+| `auth.html` | Screen-lock gate (passcode) |
 | `safety-bot.html` | Staff guardian console: dispatch queue, audit trail, member-view feed preview, staffing check, scenario tests |
 | `crisis-protocol.html` | The escalation rules, in the open |
 | `privacy.html` | Your privacy in plain words, wipe/export/delete controls |
@@ -54,7 +54,7 @@ node index.js            # http://localhost:3000
 
 ## Status — what still needs a human
 
-This codebase is built and browser-verified, but going live requires: Node + secret keys on a host, clinician sign-off of the trigger lexicons (including native-speaker validation of the Luganda terms), a real MoH-verified staff roster, an SMS provider for confirmation codes, the App Store Connect / Play Console questionnaires, and registration as a data controller with Uganda's NDPA. The checklists in `store-compliance.html` itemize each.
+This codebase is built and browser-verified, but going live requires: Node + secret keys on a host, clinician sign-off of the trigger lexicons (including native-speaker validation of the Luganda terms), a real MoH-verified staff roster, the App Store Connect / Play Console questionnaires, and registration as a data controller with Uganda's NDPA. The checklists in `store-compliance.html` itemize each.
 
 ---
 

@@ -49,28 +49,9 @@
   input:focus{box-shadow:0 0 0 3px rgba(79,138,120,.28),0 8px 22px rgba(21,48,72,.10)}
   input::placeholder{color:#9db1bd;letter-spacing:.04em}
 
-  /* ---- OTP: six borderless cells, no captions ---- */
-  .otp{display:flex;gap:12px;justify-content:center;position:relative}
-  .cell{width:52px;height:62px;border-radius:16px;background:#fff;
-    box-shadow:0 6px 18px rgba(21,48,72,.10);
-    display:flex;align-items:center;justify-content:center;
-    font-family:"Nunito",sans-serif;font-size:1.55rem;font-weight:800;color:var(--deep);
-    transition:background .25s,box-shadow .25s,transform .25s}
-  .cell i{font-style:normal;opacity:0;transform:translateY(8px) scale(.6);transition:all .18s cubic-bezier(.2,1.6,.4,1)}
-  .cell.on i,.cell.cur i{opacity:1;transform:none}
-  .cell.on{background:#fff;box-shadow:0 0 0 3px rgba(79,138,120,.30),0 8px 20px rgba(21,48,72,.12);animation:pop .28s cubic-bezier(.2,1.8,.4,1)}
-  @keyframes pop{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-  .cell.cur{box-shadow:0 0 0 3px rgba(21,48,72,.20),0 8px 20px rgba(21,48,72,.12)}
-  .caret{display:inline-block;width:2px;height:26px;background:var(--mint);border-radius:2px;animation:blink 1.1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-
-  /* state feedback: verifying shimmer / success mint / error coral+shake */
-  .stage.verifying .cell.on{background:linear-gradient(100deg,#f4fbf8,#e2f2ea,#f4fbf8);
-    background-size:200% 100%;animation:shine 1.1s linear infinite}
-  @keyframes shine{to{background-position:-200% 0}}
-  .stage.ok .cell{background:var(--mint-soft);box-shadow:0 0 0 3px rgba(79,138,120,.45)}
+  /* state feedback: success mint glow / error coral+shake on the card itself */
+  .stage.ok{box-shadow:0 0 0 3px rgba(79,138,120,.45), 0 24px 70px rgba(21,48,72,.18)}
   .stage.bad{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
-  .stage.bad .cell{background:var(--coral-soft);box-shadow:0 0 0 3px rgba(201,111,90,.40)}
   @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
 
   .mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -93,8 +74,7 @@
     background:rgba(28,46,58,.92);color:#eef5fa;font-size:.92rem;padding:12px 20px;border-radius:14px;
     opacity:0;transition:all .4s;pointer-events:none;max-width:88vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
-  #pw2,#otpStep,#pwStep{display:none}
-  @media (max-width:430px){ .cell{width:44px;height:56px;font-size:1.3rem} }
+  #pw2,#pwStep{display:none}
 </style>
 </head>
 <body>
@@ -112,20 +92,6 @@
     <button class="ghost" id="forgot">Forgot? Erase and start fresh</button>
   </div>
 
-  <!-- OTP step: cells only — no borders, no captions, auto-submit -->
-  <div id="otpStep">
-    <h1>Confirm it's you</h1>
-    <span class="sub">6-digit code</span>
-    <div class="otp" id="otp">
-      <div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div>
-      <div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div>
-      <input class="otpCapture" id="otpInput" inputmode="numeric" autocomplete="one-time-code"
-        maxlength="6" pattern="[0-9]*" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0" />
-    </div>
-    <div class="hint" id="otpHint"></div>
-    <button class="ghost" id="resend">Resend code</button>
-  </div>
-
   <div class="mark tick" id="tick">✓</div>
   <div class="mark cross" id="cross">✕</div>
 </div>
@@ -136,7 +102,7 @@
 (function () {
   const KEY = 'twogere.lock', OPEN = 'twogere.unlocked';
   const $ = id => document.getElementById(id);
-  const stage = $('stage'), cells = [...document.querySelectorAll('.cell')];
+  const stage = $('stage');
 
   /* Some browsers (e.g. Firefox, and hardened Chromium builds) refuse
      localStorage on file:// pages — without this probe the screen silently
@@ -146,7 +112,7 @@
   catch (e) { storageErr = e && e.name || 'StorageError'; }
 
   const hasLock = storageErr ? false : !!localStorage.getItem(KEY);
-  let code = null, fails = 0, coolTimer = null;
+  let fails = 0, coolTimer = null;
 
   window.addEventListener('unhandledrejection', ev => {
     const m = ev && ev.reason && (ev.reason.message || String(ev.reason)) || 'unknown error';
@@ -178,65 +144,30 @@
   const toast = (msg, ms) => { const t = $('toast'); t.textContent = msg; t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), ms || 3800); };
 
-  function setState(s) { stage.classList.remove('verifying', 'ok', 'bad'); if (s) stage.classList.add(s); }
+  function setState(s) { stage.classList.remove('ok', 'bad'); if (s) stage.classList.add(s); }
   function enter(el) { setTimeout(() => el.focus(), 60); }
 
-  /* ================= OTP rendering + auto-submit ================= */
-  function renderOtp(v) {
-    cells.forEach((c, i) => {
-      const d = v[i] || '';
-      const inner = c.querySelector('i');
-      inner.innerHTML = d || (i === v.length && i < 6 ? '<span class="caret"></span>' : '');
-      c.classList.toggle('on', !!d);
-      c.classList.toggle('cur', !d && i === v.length);
-    });
-  }
-  const otpInput = $('otpInput');
-  otpInput.addEventListener('input', () => {
-    const v = otpInput.value.replace(/\D/g, '').slice(0, 6);
-    otpInput.value = v; renderOtp(v);
-    setState(null); $('otpHint').textContent = '';
-    if (v.length === 6) setTimeout(verifyOtp, 260);   /* auto-submit — no button */
-  });
-  $('otp').addEventListener('click', () => otpInput.focus());
-
-  function issueCode() {
-    code = String(Math.floor(100000 + Math.random() * 900000));
-    otpInput.value = ''; renderOtp('');
-    /* Demo transport: real app sends this by SMS — provider setup is a human step */
-    toast('Your code: ' + code.split('').join(' ') + '  ·  (SMS provider comes later — this is the demo channel)');
-  }
-
-  function verifyOtp() {
-    setState('verifying');
-    setTimeout(() => {
-      if (otpInput.value === code) {
-        setState('ok');
-        setTimeout(unlocked, 800);
-      } else {
-        setState('bad'); fails++;
-        $('otpHint').textContent = fails >= 5 ? 'Too many tries — wait a minute.' : 'Not quite — type it again';
-        if (fails >= 5) coolDown();
-        setTimeout(() => { otpInput.value = ''; renderOtp(''); setState(null); otpInput.focus(); }, 750);
-      }
-    }, 650); /* deliberate beat so the shimmer state is felt */
-  }
-
-  function coolDown() {
-    otpInput.disabled = true; let s = 60;
-    clearInterval(coolTimer);
-    coolTimer = setInterval(() => {
-      $('otpHint').textContent = 'Wait ' + (--s) + 's before trying again';
-      if (s <= 0) { clearInterval(coolTimer); otpInput.disabled = false; fails = 0; $('otpHint').textContent = ''; issueCode(); }
-    }, 1000);
-  }
-
+  /* ================= unlock ================= */
   function unlocked() {
     sessionStorage.setItem(OPEN, '1');
     location.replace('index.html');
   }
 
-  $('resend').onclick = issueCode;
+  function coolDown() {
+    const prevSub = $('pwSub').textContent;
+    $('pw1').disabled = $('pwBtn').disabled = true;
+    clearInterval(coolTimer);
+    let s = 60;
+    $('pwSub').textContent = 'Too many tries — wait 60s';
+    coolTimer = setInterval(() => {
+      $('pwSub').textContent = 'Too many tries — wait ' + (--s) + 's';
+      if (s <= 0) {
+        clearInterval(coolTimer);
+        $('pw1').disabled = $('pwBtn').disabled = false;
+        $('pwSub').textContent = prevSub; fails = 0;
+      }
+    }, 1000);
+  }
 
   /* ================= passcode step ================= */
   let manage = new URLSearchParams(location.search).has('manage');
@@ -270,7 +201,11 @@
         toast('The saved passcode record was unreadable — set a new one.');
         return;
       }
-      if (await derive(a, rec.salt) !== rec.hash) return fail('Wrong passcode');
+      if (await derive(a, rec.salt) !== rec.hash) {
+        fails++;
+        if (fails >= 5) coolDown();
+        return fail('Wrong passcode');
+      }
       if (manage) {
         manageNew = true;
         $('pwTitle').textContent = 'Choose a new passcode';
@@ -281,7 +216,7 @@
         return;
       }
       setState('ok');
-      setTimeout(() => { setState(null); showOtp(); }, 550);
+      setTimeout(unlocked, 700);
       return;
     }
     /* create — or manage phase 2 (set the new passcode) */
@@ -289,29 +224,17 @@
     if (a !== b) return fail('They didn\'t match');
     const salt = b64(rand(16));
     localStorage.setItem(KEY, JSON.stringify({ salt, hash: await derive(a, salt) }));
-    if (manage) {
-      toast('Passcode updated ✓');
-      sessionStorage.setItem(OPEN, '1');
-      setTimeout(() => location.replace('index.html'), 750);
-      return;
-    }
-    setState('ok');
-    setTimeout(() => { setState(null); showOtp(); }, 550);
+    toast(manage ? 'Passcode updated ✓' : 'Passcode created ✓');
+    sessionStorage.setItem(OPEN, '1');
+    setTimeout(() => location.replace('index.html'), 750);
   };
   $('pw1').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwBtn').click(); });
   $('pw2').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwBtn').click(); });
 
   function fail(msg) {
-    setState('bad'); $('otpHint').textContent = '';
+    setState('bad');
     setTimeout(() => setState(null), 600);
     toast(msg, 2600);
-  }
-
-  function showOtp() {
-    $('pwStep').style.display = 'none';
-    $('otpStep').style.display = 'block';
-    stage.style.transform = 'translateY(0)';
-    issueCode(); enter(otpInput);
   }
 
   $('forgot').onclick = () => {
