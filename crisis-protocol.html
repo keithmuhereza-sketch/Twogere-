@@ -270,7 +270,7 @@ function run() {
       stepEl.classList.remove('wait');
       btn.parentElement.remove();
       log('counselor', 'Dismissed: ' + r.escalation[+btn.dataset.i].step + ' (reason logged)');
-    });
+    };
   });
 }
 $('run').onclick = run;
