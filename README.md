@@ -21,6 +21,8 @@ Twogere combines a member dashboard (mood check-in, journal, safety plan, breath
 - Verified account deletion and data export (`/api/account-delete`, `/api/forget/:author`, `/api/export/:author`) — the receipts are logged.
 - No ads, no analytics, no trackers, no geolocation/camera/microphone permissions.
 - Optional device **screen lock** ([auth.html](auth.html)): PBKDF2-hashed passcode, rate-limited, with lock management from the privacy page.
+- Dashboard interface in **English, Luganda, Kiswahili, Kinyarwanda, and French** (language choice stays on-device; missing strings fall back to English).
+- Optional **mood history**: off by default; when switched on, one entry per day is kept on the device only — never sent.
 - Plain-language policy in [privacy.html](privacy.html); store-rule mapping in [store-compliance.html](store-compliance.html); Data-Safety / nutrition-label answers in [store/datasafety.json](store/datasafety.json).
 
 ## Running it
@@ -54,7 +56,7 @@ node index.js            # http://localhost:3000
 
 ## Status — what still needs a human
 
-This codebase is built and browser-verified, but going live requires: Node + secret keys on a host, clinician sign-off of the trigger lexicons (including native-speaker validation of the Luganda terms), a real MoH-verified staff roster, the App Store Connect / Play Console questionnaires, and registration as a data controller with Uganda's NDPA. The checklists in `store-compliance.html` itemize each.
+This codebase is built and browser-verified, but going live requires: Node + secret keys on a host, clinician sign-off of the trigger lexicons (including native-speaker validation of the Luganda terms), **native-speaker review of the Luganda/Kiswahili/Kinyarwanda interface translations (current strings are best-effort drafts)**, a real MoH-verified staff roster, the App Store Connect / Play Console questionnaires, and registration as a data controller with Uganda's NDPA. The checklists in `store-compliance.html` itemize each.
 
 ---
 

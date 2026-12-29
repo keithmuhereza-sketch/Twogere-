@@ -181,6 +181,10 @@
   .greeting h1{font-size:var(--fs-xl);color:var(--blue-900)}
   .greeting p{color:var(--ink-soft);font-size:var(--fs-sm);margin-top:4px}
   .top-actions{display:flex;align-items:center;gap:14px}
+  .lang-select{font:inherit;font-size:var(--fs-sm);font-weight:700;color:var(--blue-900);background:var(--glass);
+    backdrop-filter:var(--blur-2);-webkit-backdrop-filter:var(--blur-2);border:1px solid var(--glass-brd);
+    border-radius:999px;padding:9px 14px;box-shadow:var(--inner-hi);cursor:pointer}
+  .lang-select:focus{outline:none;box-shadow:0 0 0 3px rgba(79,138,120,.28)}
   .avatar{
     display:flex;align-items:center;gap:12px;background:var(--glass);
     backdrop-filter:var(--blur-2);-webkit-backdrop-filter:var(--blur-2);
@@ -245,6 +249,44 @@
   .mood-btn:active{transform:translateY(-1px) scale(.99)}
   .mood-btn.sel{border-color:var(--sage-700);background:rgba(143,207,184,.32);box-shadow:var(--inner-hi), var(--glow-sage)}
   .mood-note{margin-top:16px;font-size:var(--fs-sm);color:var(--sage-900);min-height:1.4em}
+  .log-opt{display:flex;align-items:center;gap:9px;margin-top:20px;font-size:var(--fs-sm);color:var(--ink-soft);cursor:pointer;user-select:none}
+  .log-opt input{width:18px;height:18px;accent-color:var(--sage-900);cursor:pointer}
+  .mood-hist{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .mood-hist .day{width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:.66rem;font-weight:700;color:rgba(255,255,255,.94);background:rgba(255,255,255,.55);
+    box-shadow:var(--inner-hi);transition:transform .2s var(--ease)}
+  .mood-hist .day:hover{transform:translateY(-3px) scale(1.08)}
+  .mood-hist-note{margin-top:10px;font-size:var(--fs-sm);color:var(--ink-soft)}
+  .hist-clear{cursor:pointer;font:inherit;font-size:.82rem;background:none;border:none;color:#9c4a36;
+    text-decoration:underline dotted;margin-left:10px}
+  .coach-open{margin-top:10px;cursor:pointer;font:inherit;font-weight:700;font-size:.9rem;color:var(--blue-900);
+    background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 16px;
+    box-shadow:var(--inner-hi);transition:filter .2s,transform .15s}
+  .coach-open:hover{filter:brightness(1.05);transform:translateY(-1px)}
+
+  /* ---- Safety-plan walkthrough overlay ---- */
+  #planCoach{position:fixed;inset:0;z-index:1900;display:flex;align-items:center;justify-content:center;padding:22px;
+    background:rgba(44,58,52,.38);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  #planCoach[hidden]{display:none}
+  .coach-card{width:min(540px,94vw);background:rgba(255,255,255,.92);backdrop-filter:var(--blur);
+    border:1px solid var(--glass-brd);border-radius:24px;box-shadow:0 24px 70px rgba(44,58,52,.35);
+    padding:30px 30px 26px;animation:coachIn .35s var(--ease)}
+  @keyframes coachIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .coach-step{display:block;font-size:.74rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sage-900)}
+  .coach-card h3{font-size:1.35rem;color:var(--blue-900);margin:8px 0 14px}
+  .coach-own{display:block;background:var(--sage-100);border-left:3px solid var(--sage-700);border-radius:0 14px 14px 0;
+    padding:12px 14px;margin-bottom:12px;font-size:var(--fs-body);color:var(--ink);white-space:pre-wrap}
+  .coach-own b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sage-900);margin-bottom:4px}
+  .coach-own[hidden]{display:none}
+  .coach-hint{color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.55;min-height:2.6em}
+  .coach-btns{display:flex;align-items:center;gap:14px;margin-top:18px}
+  .coach-next{cursor:pointer;font:inherit;font-weight:700;color:#fff;border:none;border-radius:999px;padding:12px 26px;
+    background:linear-gradient(135deg,var(--blue-900),var(--sage-900));box-shadow:0 8px 20px rgba(79,138,120,.28);
+    transition:filter .2s,transform .15s}
+  .coach-next:hover{filter:brightness(1.07)} .coach-next:active{transform:translateY(1px)}
+  .coach-next[hidden],.coach-link[hidden]{display:none}
+  .coach-close{margin-left:auto;cursor:pointer;font:inherit;font-size:.9rem;background:none;border:none;color:var(--ink-soft);text-decoration:underline dotted}
+  .coach-link{color:var(--blue-700);font-weight:700}
 
   /* ---------- Cards grid ---------- */
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
@@ -448,55 +490,55 @@ try {
         <img class="brand-logo" src="assets/logo.jpeg" alt="Twogere — two voices in one circle" />
         <div>
           <div class="brand-name">Twogere</div>
-          <div class="brand-tag">peer support community</div>
+          <div class="brand-tag" data-i18n="brand_tag">peer support community</div>
         </div>
       </div>
 
       <nav class="nav">
-        <span class="nav-label">Menu</span>
+        <span class="nav-label" data-i18n="nav_menu">Menu</span>
         <a href="#" class="active">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-          Home
+          <span data-i18n="home">Home</span>
         </a>
         <a href="#">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Talk to a Professional
+          <span data-i18n="nav_pro">Talk to a Professional</span>
         </a>
         <a href="#">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M15 15h2a4 4 0 0 1 4 4v2"/></svg>
-          Peer Circles
+          <span data-i18n="nav_circles">Peer Circles</span>
         </a>
         <a href="#">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 12h8M8 16h6"/></svg>
-          My Journal
+          <span data-i18n="nav_journal">My Journal</span>
         </a>
         <a href="#">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
-          Calm & Grounding
+          <span data-i18n="nav_calm">Calm & Grounding</span>
         </a>
 
-        <span class="nav-label">You</span>
+        <span class="nav-label" data-i18n="nav_you">You</span>
         <a href="safety-plan.html">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M9.5 11.5l2 2 3.5-3.5"/></svg>
-          My Safety Plan
+          <span data-i18n="nav_plan">My Safety Plan</span>
         </a>
         <a href="#">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 4-5"/></svg>
-          My Progress
+          <span data-i18n="nav_progress">My Progress</span>
         </a>
         <a href="auth.html?manage=1">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          Screen Lock
+          <span data-i18n="nav_lock">Screen Lock</span>
         </a>
         <a href="#">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6H12l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h3l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13a7 7 0 0 0 .1-1z"/></svg>
-          Settings
+          <span data-i18n="nav_settings">Settings</span>
         </a>
       </nav>
 
       <button class="crisis" id="helpNowBtn">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="26" height="26"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.5-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg>
-        <span>Need help now?<small>One tap reaches a real person — 24/7</small></span>
+        <span><span data-i18n="help_t">Need help now?</span><small data-i18n="help_s">One tap reaches a real person — 24/7</small></span>
       </button>
     </aside>
 
@@ -512,10 +554,17 @@ try {
       </div>
       <div class="topbar">
         <div class="greeting">
-          <h1>Hello, Keith</h1>
+          <h1 data-i18n="hello">Hello, Keith</h1>
           <p id="today">Wednesday, 23 December 2026</p>
         </div>
         <div class="top-actions">
+          <select class="lang-select" id="langSel" aria-label="Language">
+            <option value="en">English</option>
+            <option value="lg">Luganda</option>
+            <option value="sw">Kiswahili</option>
+            <option value="rw">Kinyarwanda</option>
+            <option value="fr">Français</option>
+          </select>
           <div class="avatar">
             <div class="pic">K</div>
             <b>Keith</b>
@@ -527,10 +576,10 @@ try {
       <section class="hero">
         <img src="assets/mountain.jpg" alt="A calm mountain range at sunrise, above a soft sea of clouds" />
         <div class="hero-body">
-          <h2>Check in, read, or talk to someone.</h2>
-          <p>Peer support, a private journal, and counselors with verified credentials — at your pace.</p>
+          <h2 data-i18n="hero_h">Check in, read, or talk to someone.</h2>
+          <p data-i18n="hero_p">Peer support, a private journal, and counselors with verified credentials — at your pace.</p>
           <button class="hero-cta" onclick="document.getElementById('moodSection').scrollIntoView({behavior:'smooth'})">
-            How are you feeling right now?
+            <span data-i18n="hero_cta">How are you feeling right now?</span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
         </div>
@@ -540,17 +589,21 @@ try {
       <section class="mood" id="moodSection">
         <div class="mood-head">
           <div>
-            <p>Notice where you are right now. <span style="color:var(--sage-900);font-weight:700">This only changes what the page shows you — your taps are never saved or sent.</span></p>
+            <p><span data-i18n="mood_intro1">Notice where you are right now.</span> <span style="color:var(--sage-900);font-weight:700" data-i18n="mood_intro2">Nothing is kept unless you switch the record on below — and even then it stays on this device, never sent.</span></p>
           </div>
         </div>
         <div class="moods" id="moods">
-          <button class="mood-btn" data-msg="Okay. If it gets heavier, the green button reaches a person immediately.">Struggling</button>
-          <button class="mood-btn" data-msg="Okay. Take the day as it comes — everything below stays available.">Low</button>
-          <button class="mood-btn" data-msg="Good. Nothing else needed here; pick up any tool below if you want.">Okay</button>
-          <button class="mood-btn" data-msg="Good. If there's something you've been putting off, a lighter day is the time.">Better</button>
-          <button class="mood-btn" data-msg="Good. Notice what's contributing — it helps on harder days.">Good</button>
+          <button class="mood-btn" data-i18n="m_struggling" data-msg="Okay. If it gets heavier, the green button reaches a person immediately.">Struggling</button>
+          <button class="mood-btn" data-i18n="m_low" data-msg="Okay. Take the day as it comes — everything below stays available.">Low</button>
+          <button class="mood-btn" data-i18n="m_okay" data-msg="Good. Nothing else needed here; pick up any tool below if you want.">Okay</button>
+          <button class="mood-btn" data-i18n="m_better" data-msg="Good. If there's something you've been putting off, a lighter day is the time.">Better</button>
+          <button class="mood-btn" data-i18n="m_good" data-msg="Good. Notice what's contributing — it helps on harder days.">Good</button>
         </div>
         <p class="mood-note" id="moodNote"></p>
+        <label class="log-opt"><input type="checkbox" id="moodLogToggle" /> <span data-i18n="log_opt">Keep my check-ins on this device</span></label>
+        <div class="mood-hist" id="moodHist" hidden></div>
+        <p class="mood-hist-note" id="moodHistNote"></p>
+        <button class="hist-clear" id="moodHistClear" hidden data-i18n="hist_clear">Erase this history</button>
       </section>
 
       <!-- Feature cards -->
@@ -559,9 +612,9 @@ try {
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3>Talk to a Professional</h3>
-          <p>Private text sessions with counselors whose credentials are checked against Uganda's health regulators (UMDPC, AHPC, MoH).</p>
-          <a class="link" href="#">Find a counselor
+          <h3 data-i18n="nav_pro">Talk to a Professional</h3>
+          <p data-i18n="card_pro_d">Private text sessions with counselors whose credentials are checked against Uganda's health regulators (UMDPC, AHPC, MoH).</p>
+          <a class="link" href="#"><span data-i18n="link_pro">Find a counselor</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </div>
@@ -570,9 +623,9 @@ try {
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M15 15h2a4 4 0 0 1 4 4v2"/></svg>
           </div>
-          <h3>Join Peer Circles</h3>
-          <p>Small moderated groups, anonymous by default. Posts are screened for graphic method details and attacks between members before anyone reads them.</p>
-          <a class="link" href="#">Browse circles
+          <h3 data-i18n="card_ci_t">Join Peer Circles</h3>
+          <p data-i18n="card_ci_d">Small moderated groups, anonymous by default. Posts are screened for graphic method details and attacks between members before anyone reads them.</p>
+          <a class="link" href="#"><span data-i18n="link_ci">Browse circles</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </div>
@@ -581,9 +634,9 @@ try {
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 12h8M8 16h6"/></svg>
           </div>
-          <h3>My Journal</h3>
-          <p>A private page for unfiltered notes. Entries stay on this device unless you choose to save them.</p>
-          <a class="link" href="#">Write today
+          <h3 data-i18n="card_jo_t">My Journal</h3>
+          <p data-i18n="card_jo_d">A private page for unfiltered notes. Entries stay on this device unless you choose to save them.</p>
+          <a class="link" href="#"><span data-i18n="link_jo">Write today</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </div>
@@ -592,9 +645,9 @@ try {
           <div class="badge">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
           </div>
-          <h3>Calm & Grounding</h3>
-          <p>Breathing exercises and grounding techniques for the middle of a hard moment.</p>
-          <a class="link" href="#">Start a session
+          <h3 data-i18n="card_ca_t">Calm & Grounding</h3>
+          <p data-i18n="card_ca_d">Breathing exercises and grounding techniques for the middle of a hard moment.</p>
+          <a class="link" href="#"><span data-i18n="link_ca">Start a session</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </div>
@@ -603,19 +656,23 @@ try {
       <!-- Lower panels -->
       <div class="lower">
         <div class="panel">
-          <h3>Start here</h3>
+          <h3 data-i18n="start_here">Start here</h3>
           <div class="list">
+            <button class="list-item" id="planCoachBtn" style="width:100%;font:inherit;color:inherit;text-align:left;background:none;border:none;cursor:pointer">
+              <div class="li-avatar" style="background:var(--sage-900)">PL</div>
+              <div class="li-body"><b data-i18n="plan_now_t">Use my safety plan now</b><span data-i18n="plan_now_s">Walk through it one step at a time — your own words, back to you.</span></div>
+            </button>
             <a class="list-item" href="safety-plan.html" style="text-decoration:none;color:inherit">
               <div class="li-avatar" style="background:var(--blue-500)">SP</div>
-              <div class="li-body"><b>My Safety Plan</b><span>Write down what helps and who to call — before you need it.</span></div>
+              <div class="li-body"><b data-i18n="plan_t">My Safety Plan</b><span data-i18n="plan_s">Write down what helps and who to call — before you need it.</span></div>
             </a>
             <a class="list-item" href="privacy.html" style="text-decoration:none;color:inherit">
               <div class="li-avatar" style="background:var(--sage-700)">PV</div>
-              <div class="li-body"><b>Your privacy, in plain words</b><span>What's kept, how long, and how to erase it.</span></div>
+              <div class="li-body"><b data-i18n="priv_t">Your privacy, in plain words</b><span data-i18n="priv_s">What's kept, how long, and how to erase it.</span></div>
             </a>
             <a class="list-item" href="auth.html?manage=1" style="text-decoration:none;color:inherit">
               <div class="li-avatar" style="background:var(--blue-700)">SL</div>
-              <div class="li-body"><b>Screen lock</b><span>Put the dashboard behind a passcode on this device.</span></div>
+              <div class="li-body"><b data-i18n="lock_t">Screen lock</b><span data-i18n="lock_s">Put the dashboard behind a passcode on this device.</span></div>
             </a>
           </div>
         </div>
@@ -623,39 +680,107 @@ try {
         <div class="panel">
           <div class="breathe">
             <div class="breath-circle" id="breath">Breathe</div>
-            <p>Follow the circle — in for 4, out for 4.</p>
+            <p data-i18n="breathe_p">Follow the circle — in for 4, out for 4.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety-plan walkthrough -->
+      <div id="planCoach" hidden>
+        <div class="coach-card" role="dialog" aria-modal="true" aria-labelledby="coachTitle">
+          <span class="coach-step" id="coachStep"></span>
+          <h3 id="coachTitle"></h3>
+          <div class="coach-own" id="coachOwn" hidden><b>In your words</b><span id="coachOwnText"></span></div>
+          <p class="coach-hint" id="coachHint"></p>
+          <div class="coach-btns">
+            <button class="coach-next" id="coachNext">Next step</button>
+            <a class="coach-link" id="coachLink" href="safety-plan.html" hidden>Write my plan now →</a>
+            <button class="coach-close" id="coachClose">Close</button>
           </div>
         </div>
       </div>
 
       <footer>
-        <b>Twogere</b> — a peer support community.<br/>
-        <small style="color:var(--ink-soft)">Twogere is a support community, not an emergency service. In immediate danger, call <b>999 / 112</b> now.</small><br/>
-        <a href="privacy.html" style="color:var(--blue-700);font-weight:700">Your privacy, in plain words →</a>
+        <b>Twogere</b> — <span data-i18n="foot_tag">a peer support community.</span><br/>
+        <small style="color:var(--ink-soft)"><span data-i18n="foot_s1">Twogere is a support community, not an emergency service. In immediate danger, call</span> <b>999 / 112</b> <span data-i18n="foot_s2">now.</span></small><br/>
+        <a href="privacy.html" style="color:var(--blue-700);font-weight:700" data-i18n="foot_p">Your privacy, in plain words →</a>
       </footer>
     </main>
   </div>
 
 <script>
-  // Mood selection
+  // Mood selection + opt-in on-device history (kept in localStorage only, never sent)
+  const MOOD_KEY = 'twogere.me.moodLog';
+  const MOODS = { Struggling:'#c96f5a', Low:'#c99a4b', Okay:'#8fb2cc', Better:'#6bab96', Good:'#4f8a78' };
   const note = document.getElementById('moodNote');
+  const toggle = document.getElementById('moodLogToggle');
+  const hist = document.getElementById('moodHist');
+  const histNote = document.getElementById('moodHistNote');
+  const histClear = document.getElementById('moodHistClear');
+  const dayStr = dt => dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+  function moodLogGet(){ try { return JSON.parse(localStorage.getItem(MOOD_KEY) || '[]'); } catch (e) { return []; } }
+  function renderHist(){
+    const log = moodLogGet();
+    histClear.hidden = !log.length;
+    if (!toggle.checked) {
+      hist.hidden = true;
+      histNote.textContent = log.length ? 'Saving is off — ' + log.length + ' earlier check-in' + (log.length===1?'':'s') + ' stay on this device until you erase them.' : '';
+      return;
+    }
+    hist.hidden = false;
+    if (!log.length) { hist.innerHTML = ''; histNote.textContent = 'Nothing saved yet. From today on, your check-ins appear here as one row per day.'; return; }
+    const byDay = {}; log.forEach(e => byDay[e.d] = e.m);
+    const cells = [];
+    for (let i = 29; i >= 0; i--) {
+      const dt = new Date(); dt.setDate(dt.getDate() - i);
+      const key = dayStr(dt); const m = byDay[key];
+      cells.push('<span class="day" style="' + (m ? 'background:' + MOODS[m] : '') + '" title="' +
+        dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + (m ? ' — ' + m : ' — no check-in') + '">' +
+        (m ? (m === 'Better' ? 'Be' : m[0]) : '·') + '</span>');
+    }
+    hist.innerHTML = cells.join('');
+    const n = Object.keys(byDay).length;
+    const order = Object.keys(MOODS);
+    const avg = Object.values(byDay).reduce((s,m) => s + order.indexOf(m), 0) / n;
+    histNote.textContent = n + ' day' + (n===1?'':'s') + ' saved in the last 30 — ' +
+      (avg >= 3 ? 'mostly lighter days. Notice what is contributing; it helps on harder ones.'
+       : avg >= 1.5 ? 'a mix of heavy and light — that is normal, not failure.'
+       : 'a heavy stretch. If weeks feel like this, the green button reaches a person — that is what it is for.');
+  }
   document.querySelectorAll('.mood-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
       document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));
       btn.classList.add('sel');
       note.textContent = btn.dataset.msg;
+      if (toggle.checked) {
+        const key = dayStr(new Date());
+        const log = moodLogGet().filter(e => e.d !== key);
+        log.push({ d: key, m: btn.dataset.i18n ? btn.dataset.i18n.slice(2).replace(/^./, c => c.toUpperCase()) : btn.textContent });
+        log.sort((a,b) => a.d < b.d ? -1 : 1);
+        try { localStorage.setItem(MOOD_KEY, JSON.stringify(log.slice(-60))); } catch (e) {}
+        renderHist();
+      }
     });
   });
+  try { toggle.checked = localStorage.getItem(MOOD_KEY + '.on') === '1'; }
+  catch (e) { toggle.disabled = true; }
+  toggle.addEventListener('change', () => {
+    try { localStorage.setItem(MOOD_KEY + '.on', toggle.checked ? '1' : '0'); } catch (e) {}
+    renderHist();
+  });
+  histClear.onclick = () => {
+    if (!confirm('Erase all saved mood check-ins from this device?')) return;
+    try { localStorage.removeItem(MOOD_KEY); } catch (e) {}
+    renderHist();
+  };
+  renderHist();
 
   // Breathing label synced to the 8s animation
   const b = document.getElementById('breath');
   let inhale = true;
-  setInterval(()=>{ b.textContent = inhale ? 'Breathe in' : 'Breathe out'; inhale = !inhale; }, 4000);
+  setInterval(()=>{ b.textContent = inhale ? T('breathe_in','Breathe in') : T('breathe_out','Breathe out'); inhale = !inhale; }, 4000);
 
-  // Live date
-  const d = new Date();
-  document.getElementById('today').textContent =
-    d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  // Live date — rendered by the language block below (renderDate)
 
   // Safety transparency notice (dismissal remembered where storage allows)
   const notice = document.getElementById('safetyNotice');
@@ -675,6 +800,57 @@ try {
       .catch(() => alert('The server was unreachable from this page — your request was not logged.\n\nIf you are in immediate danger, call 999 / 112 now.\n\nOtherwise, tell any staff member you pressed this button — they will bring you to the duty counselor on the spot.'));
   };
 
+  // "Use my plan now" — walks the member's own saved safety plan, one step at a time.
+  // All content comes from twogere.me.safetyPlan via textContent — nothing is fabricated.
+  const COACH_STEPS = [
+    { field:'reasonsForLiving', title:'Reasons for living',
+      hint:'Read these back slowly. You wrote them on a clearer day, for exactly this one.' },
+    { field:'warningSigns', title:'Your warning signs',
+      hint:'Just notice — did any of these show up in the last day or two? Naming them early is the whole trick.' },
+    { field:'coping', title:'Things that help you cope',
+      hint:'Pick one, however small, and do it now if you possibly can. The breathing circle is two panels down.' },
+    { field:'people', title:'People and places',
+      hint:'One message, one walk, one shop together. You do not have to explain everything to them.' },
+    { field:'professionals', title:'Professional help',
+      hint:'Reaching your counselor is not escalation — it is what the plan is for. The green button reaches a person today.' },
+    { field:'makeSafe', title:'Making your space safer',
+      hint:'Distance between you and whatever you would use to hurt yourself. Ask someone to hold it for a while.' },
+    { field:null, title:'If it gets past all this',
+      hint:'Press the green help button — a person answers, not a bot. In immediate danger, call 999 / 112 now.' },
+  ];
+  const coach = document.getElementById('planCoach');
+  const coachNext = document.getElementById('coachNext');
+  const coachLink = document.getElementById('coachLink');
+  let coachIdx = 0;
+  function planData(){ try { return JSON.parse(localStorage.getItem('twogere.me.safetyPlan') || 'null'); } catch (e) { return null; } }
+  function showCoach(){
+    const plan = planData();
+    const s = COACH_STEPS[coachIdx];
+    if (!plan) {
+      document.getElementById('coachStep').textContent = 'First things first';
+      document.getElementById('coachTitle').textContent = 'Your plan is not written yet';
+      document.getElementById('coachOwn').hidden = true;
+      document.getElementById('coachHint').textContent = 'Writing it takes about five minutes, and it stays on this device. Once it is there, you can walk through it any time — including a moment like this one.';
+      coachLink.hidden = false; coachNext.hidden = true;
+      return;
+    }
+    coachLink.hidden = true; coachNext.hidden = false;
+    document.getElementById('coachStep').textContent = 'Step ' + (coachIdx + 1) + ' of ' + COACH_STEPS.length;
+    document.getElementById('coachTitle').textContent = s.title;
+    const own = s.field ? (plan[s.field] || '').trim() : '';
+    document.getElementById('coachOwn').hidden = !own;
+    document.getElementById('coachOwnText').textContent = own;
+    document.getElementById('coachHint').textContent = own ? s.hint : 'You left this part blank when you wrote the plan. ' + s.hint;
+    coachNext.textContent = coachIdx === COACH_STEPS.length - 1 ? 'Finish' : 'Next step';
+  }
+  function openCoach(){ coachIdx = 0; showCoach(); coach.hidden = false; document.getElementById('coachClose').focus(); }
+  function closeCoach(){ coach.hidden = true; }
+  coachNext.onclick = () => { if (coachIdx < COACH_STEPS.length - 1) { coachIdx++; showCoach(); } else closeCoach(); };
+  document.getElementById('coachClose').onclick = closeCoach;
+  coach.addEventListener('click', e => { if (e.target === coach) closeCoach(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !coach.hidden) closeCoach(); });
+  document.getElementById('planCoachBtn').onclick = openCoach;
+
   // Crisis mode: staff-side engagement pause (streaks, nudges) while a High+ watch is open
   try {
     const g = JSON.parse(localStorage.getItem('twogere.guardian.state') || '{}');
@@ -684,9 +860,181 @@ try {
       const cm = document.createElement('div');
       cm.className = 'crisis-mode';
       cm.innerHTML = '<b>A counselor is with you.</b> Daily prompts and reminders are paused for now — your journal and grounding tools stay open. Reach them anytime with the green button.';
+      const pb = document.createElement('button');
+      pb.className = 'coach-open'; pb.type = 'button'; pb.textContent = 'Use my safety plan now';
+      pb.onclick = openCoach; cm.appendChild(pb);
       document.getElementById('moodSection').prepend(cm);
     }
   } catch (e) {}
+
+  /* ---- Language switcher (on-device preference). Non-English strings are
+     best-effort drafts pending native-speaker review — anything missing a
+     translation falls back to the original English. ---- */
+  const I18N = {
+    en: {},
+    lg: { /* Luganda */
+      brand_tag:"ekibiina ky'obuyambi", nav_menu:"Menyu", nav_you:"Ggwe",
+      home:"Awaka", nav_pro:"Yogera n'omukugu", nav_circles:"Ebibiina by'abannyweni",
+      nav_journal:"Ekitabo kyange", nav_calm:"Emirembe n'okukakasibwa",
+      nav_plan:"Enteekateeka yange y'okukuuma", nav_progress:"Enkulaakulana yange",
+      nav_lock:"Okukingiriza", nav_settings:"Entegeka",
+      help_t:"Oyagala obuyambi kaakati?", help_s:"Okukuba kimu kutuuka ku muntu ddala — 24/7",
+      hello:"Nsanyuke, Keith",
+      hero_h:"Weereza, soma, oba yogera n'omuntu.", hero_cta:"Wesembye ntya kaakati?",
+      mood_intro1:"Weereza owo oyiri kaakati.",
+      mood_intro2:"Tewali kigumibwa okuggyako nga okyusa ekitereka wansi — era ne bwe kityo, kiba ku kiwo kino, tekiweerezebwanga.",
+      m_struggling:"Nzito ennyo", m_struggling_msg:"Nniwe. Bino birema obuzibu, okukuba okumeta kutuuka ku muntu mangu.",
+      m_low:"Nzito", m_low_msg:"Nniwe. Raba olunaku nga lulina — byonna biri wansi bikyaliwo.",
+      m_okay:"Bisanswe", m_okay_msg:"Nniwe. Tewali kyetaagisa kirala; weeyale ekikola kyonna biri wansi.",
+      m_better:"Kiruse", m_better_msg:"Nniwe. Waliwo ky'oleka? Olunaku olunyse y'olw'okukikola.",
+      m_good:"Kirungi", m_good_msg:"Nniwe. Weereza ekikoseza — kiyamba ku naku mbi.",
+      log_opt:"Gumya ebibalirwa byange ku kiwo kino", hist_clear:"Saza ebibalirwa bino",
+      start_here:"Tandika wano",
+      plan_now_t:"Kozesa enteekateeka yange kaakati",
+      plan_t:"Enteekateeka yange y'okukuuma",
+      priv_t:"Obwama bwobe mu bigambo byanguye",
+      lock_t:"Okukingiriza otobo",
+      breathe_p:"Goberera ekisinga — yingiza mu 4, fuluma mu 4.", breathe_in:"Yingiza", breathe_out:"Fulumisa",
+      link_pro:"Noonya omujanjabi", link_ci:"Laba ebibiina", link_jo:"Wandiika leero", link_ca:"Tandika",
+      card_ci_t:"Sinziira mu Bibiina", card_jo_t:"Ekitabo kyange", card_ca_t:"Emirembe n'okukakasibwa",
+      foot_tag:"ekibiina ky'obuyambi.",
+      foot_s1:"Twogere kibiina ky'obuyambi, si babaka b'amaani. Wali mu kabi k'amaani, tufuna", foot_s2:"kaakati.",
+      foot_p:"Obwama bwobe mu bigambo byanguye →"
+    },
+    sw: { /* Kiswahili */
+      brand_tag:"jumuiya ya msaada wa wenzao", nav_menu:"Menyu", nav_you:"Wewe",
+      home:"Nyumbani", nav_pro:"Zungumza na Mtaalamu", nav_circles:"Vikundi vya Wenzako",
+      nav_journal:"Kumbukumbu Yangu", nav_calm:"Utulivu na Uthabiti",
+      nav_plan:"Mpango Wangu wa Usalama", nav_progress:"Maendeleo Yangu",
+      nav_lock:"Kufunga Skrini", nav_settings:"Mipangilio",
+      help_t:"Unahitaji msaada sasa?", help_s:"Gonga mara moja kufikia mtu halisi — saa zote 24",
+      hello:"Habari, Keith",
+      hero_h:"Jiangalie, soma, au zungumza na mtu.",
+      hero_p:"Msaada wa wenzako, kumbukumbu ya faragha, na waashauri waliothibitishwa — kwa kasi yako.",
+      hero_cta:"Unajisikiaje sasa hivi?",
+      mood_intro1:"Angalia ulipo hivi sasa.",
+      mood_intro2:"Hakuna kinachohifadhiwa usiowasha kumbukumbu hapa chini — na hata hivyo, kinabaki kwenye kifaa hiki, hakitumwi popote.",
+      m_struggling:"Nazio sana", m_struggling_msg:"Sawa. Kinizidi, kitufe cha kijani kinafika kwa mtu papo hapo.",
+      m_low:"Nazio", m_low_msg:"Sawa. Chukua siku kama inavyo — yote hapa chini yapo.",
+      m_okay:"Niko sawa", m_okay_msg:"Vizuri. Hakuna kingine kinachohitajika; chagua zana hapa chini uptaka.",
+      m_better:"Nimeboreshwa", m_better_msg:"Vizuri. Kuna kitu unachochelewa? Siku nzuri ni wakati wake.",
+      m_good:"Nzuri sana", m_good_msg:"Vizuri. Tambua kinachochangia — husaidia siku mbaya.",
+      log_opt:"Hifadhi jiangalie langu kwenye kifaa hiki", hist_clear:"Futa historia hii",
+      start_here:"Anza hapa",
+      plan_now_t:"Tumia mpango wangu sasa", plan_now_s:"Fuata hatua kwa hatua — maneno yako, kwako.",
+      plan_t:"Mpango Wangu wa Usalama", plan_s:"Andika kinachosaidia na mpigie simu — kabla ya kuuhitaji.",
+      priv_t:"Faragha yako kwa maneno rahisi", priv_s:"Kinachohifadhiwa, kwa muda gani, na jinsi ya kukifuta.",
+      lock_t:"Kufunga skrini", lock_s:"Weka dashibodi nyuma ya nambari ya siri kwenye kifaa hiki.",
+      breathe_p:"Fuata duara — pumua ndani 4, pumua nje 4.", breathe_in:"Pumua ndani", breathe_out:"Pumua nje",
+      link_pro:"Tafuta mshauri", link_ci:"Ingia vikundi", link_jo:"Andika leo", link_ca:"Anza kipindi",
+      card_ci_t:"Jiunge na Vikundi", card_jo_t:"Kumbukumbu Yangu", card_ca_t:"Utulivu na Uthabiti",
+      card_pro_d:"Vipindi vya faragha vya maandishi na waashauri ambao vyeti vyao hukaguliwa na mawakala wa afya ya Uganda (UMDPC, AHPC, Wizara ya Afya).",
+      card_ci_d:"Vikundi vidogo vilivyodhibitiwa, bila majina kwa chaguo-msingi. Machapisho huangaliwa kwa maelezo hatari na mashambulizi kabla mtu hayasoma.",
+      card_jo_d:"Ukurasa wa faragha wa kumbukumbu bila kuchujwa. Maudhui hubaki kwenye kifaa hiki usiyayahifadhi.",
+      card_ca_d:"Mazoezi ya kupumua na mbinu za uthabiti kwa wakati wa mgogoro.",
+      foot_tag:"jumuiya ya msaada wa wenzao.",
+      foot_s1:"Twogere ni jumuiya ya msaada, si huduma ya dharura. Ulipo hatarini papo hapo, piga", foot_s2:"sasa.",
+      foot_p:"Faragha yako kwa maneno rahisi →"
+    },
+    rw: { /* Kinyarwanda */
+      brand_tag:"itsinda ry'ubufasha", nav_menu:"Menyu", nav_you:"Wowe",
+      home:"Ahabanza", nav_pro:"Vugana n'umuhanga", nav_circles:"Amatsinda y'inshuti",
+      nav_journal:"Igitabo cyanje", nav_calm:"Amahoro no kwiyumanganya",
+      nav_plan:"Gahunda yanjye y'umutekano", nav_progress:"Aho ngeze",
+      nav_lock:"Gufunga telefone", nav_settings:"Igenamiterere",
+      help_t:"Ukeneye ubufasha nonaha?", help_s:"Kanda rimwe ugera ku muntu nyakuri — igihe cyose",
+      hello:"Muraho, Keith",
+      hero_h:"Isuzume, soma, cyangwa uvugane n'umuntu.", hero_cta:"Ute ubu?",
+      mood_intro1:"Reba uwo uri ubu.",
+      mood_intro2:"Nta gikubwa urebye ko udafunguye ububiko hano hasi — kandi nubwo byaba uko, biguma kuri iyi telefone, ntibijyanwa.",
+      m_struggling:"Ndimo nabi cyane", m_struggling_msg:"Nyumva. Birushijeho kuba ibibi, buto y'icyatsi igera ku muntu ako kanya.",
+      m_low:"Ndimo nabi", m_low_msg:"Nyumva. Fata umunsi uko uri — byose biri hasi birahari.",
+      m_okay:"Ni sawa", m_okay_msg:"Ni byiza. Nta kindi gikenewe; hita igikoresho kiri hasi.",
+      m_better:"Ndakira", m_better_msg:"Ni byiza. Hari ikintu watinzaga? Umunsi mwiza ni igihe cyawo.",
+      m_good:"Ni byiza", m_good_msg:"Ni byiza. Menya ibikugirira akamaro — bifasha mu minsi mibi.",
+      log_opt:"Bika isuzuma kuri iyi telefone", hist_clear:"Siba aya makuru",
+      start_here:"Tangira hano",
+      plan_now_t:"Koresha gahunda yanjye ubu",
+      plan_t:"Gahunda yanjye y'umutekano",
+      priv_t:"Ibanga ryawe mu magambo yoroshye",
+      lock_t:"Gufunga telefone",
+      breathe_p:"Kurikira uruziga — humeka 4, humuka 4.", breathe_in:"Humeka", breathe_out:"Humuka",
+      link_pro:"Shakisha umujyanama", link_ci:"Reba amatsinda", link_jo:"Andika uyu munsi", link_ca:"Tangira",
+      card_ci_t:"Injira mu matsinda", card_jo_t:"Igitabo cyanje", card_ca_t:"Amahoro no kwiyumanganya",
+      foot_tag:"itsinda ry'ubufasha.",
+      foot_s1:"Twogere ni itsinda ry'ubufasha, si serivisi y'ubutabazi. Uri mu kaga ako kanya, hamagara", foot_s2:"nonaha.",
+      foot_p:"Ibanga ryawe mu magambo yoroshye →"
+    },
+    fr: { /* Français */
+      brand_tag:"communauté d'entraide", nav_menu:"Menu", nav_you:"Vous",
+      home:"Accueil", nav_pro:"Parler à un professionnel", nav_circles:"Cercles d'entraide",
+      nav_journal:"Mon journal", nav_calm:"Calme et ancrage",
+      nav_plan:"Mon plan de sécurité", nav_progress:"Mes progrès",
+      nav_lock:"Verrouillage d'écran", nav_settings:"Paramètres",
+      help_t:"Besoin d'aide maintenant ?", help_s:"Une touche atteint une vraie personne — 24h/24",
+      hello:"Bonjour, Keith",
+      hero_h:"Faites le point, lisez, ou parlez à quelqu'un.",
+      hero_p:"Entraide entre pairs, journal privé et conseillers aux diplômes vérifiés — à votre rythme.",
+      hero_cta:"Comment vous sentez-vous en ce moment ?",
+      mood_intro1:"Remarquez où vous en êtes en ce moment.",
+      mood_intro2:"Rien n'est enregistré sauf si vous activez l'option ci-dessous — et même ainsi, cela reste sur cet appareil, jamais envoyé.",
+      m_struggling:"Je n'y arrive plus", m_struggling_msg:"D'accord. Si ça devient plus lourd, le bouton vert atteint une personne immédiatement.",
+      m_low:"Je vais mal", m_low_msg:"D'accord. Prenez la journée comme elle vient — tout reste disponible ci-dessous.",
+      m_okay:"Ça va", m_okay_msg:"Bien. Rien d'autre n'est nécessaire ; prenez un outil ci-dessous si vous le souhaitez.",
+      m_better:"Ça va mieux", m_better_msg:"Bien. S'il y a quelque chose que vous remettez à plus tard, un jour plus léger est le moment.",
+      m_good:"Je vais bien", m_good_msg:"Bien. Remarquez ce qui y contribue — cela aide les jours difficiles.",
+      log_opt:"Garder mes points sur cet appareil", hist_clear:"Effacer cet historique",
+      start_here:"Commencez ici",
+      plan_now_t:"Utiliser mon plan maintenant", plan_now_s:"Parcourez-le étape par étape — vos propres mots, pour vous.",
+      plan_t:"Mon plan de sécurité", plan_s:"Écrivez ce qui aide et qui appeler — avant d'en avoir besoin.",
+      priv_t:"Votre vie privée, en mots simples", priv_s:"Ce qui est gardé, combien de temps, et comment l'effacer.",
+      lock_t:"Verrouillage d'écran", lock_s:"Placez le tableau de bord derrière un code sur cet appareil.",
+      breathe_p:"Suivez le cercle — inspirez 4, expirez 4.", breathe_in:"Inspirez", breathe_out:"Expirez",
+      link_pro:"Trouver un conseiller", link_ci:"Voir les cercles", link_jo:"Écrire aujourd'hui", link_ca:"Commencer une séance",
+      card_ci_t:"Rejoindre les cercles", card_jo_t:"Mon journal", card_ca_t:"Calme et ancrage",
+      card_pro_d:"Sessions écrites privées avec des conseillers dont les diplômes sont vérifiés auprès des autorités sanitaires ougandaises (UMDPC, AHPC, MoH).",
+      card_ci_d:"Petits groupes modérés, anonymes par défaut. Les publications sont filtrées pour les détails de méthode et les attaques entre membres avant que quiconque les lise.",
+      card_jo_d:"Une page privée pour des notes sans filtre. Les entrées restent sur cet appareil sauf si vous choisissez de les enregistrer.",
+      card_ca_d:"Exercices de respiration et techniques d'ancrage pour le cœur d'un moment difficile.",
+      foot_tag:"communauté d'entraide.",
+      foot_s1:"Twogere est une communauté d'entraide, pas un service d'urgence. En danger immédiat, appelez le", foot_s2:"maintenant.",
+      foot_p:"Votre vie privée, en mots simples →"
+    }
+  };
+  const LOCALE = { en:'en', lg:'lg', sw:'sw', rw:'rw', fr:'fr' };
+  const LANG_KEY = 'twogere.lang';
+  let curLang = 'en';
+  try { curLang = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) {}
+  if (!I18N[curLang]) curLang = 'en';
+  function T(k, fallback){ return (I18N[curLang] && I18N[curLang][k]) || fallback; }
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.dataset.en = el.textContent; });
+  function renderDate(){
+    try {
+      document.getElementById('today').textContent = new Date().toLocaleDateString(LOCALE[curLang],
+        { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    } catch (e) {}
+  }
+  function applyLang(L){
+    curLang = L;
+    document.documentElement.lang = L;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = (I18N[L] && I18N[L][el.dataset.i18n]) || el.dataset.en;
+    });
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      const k = btn.dataset.i18n;
+      btn.dataset.msg = (I18N[L] && I18N[L][k + '_msg']) || btn.dataset.enmsg;
+      if (!btn.dataset.enmsg) btn.dataset.enmsg = btn.dataset.msg;
+    });
+    const selBtn = document.querySelector('.mood-btn.sel');
+    if (selBtn) note.textContent = selBtn.dataset.msg;
+    renderDate();
+    try { localStorage.setItem(LANG_KEY, L); } catch (e) {}
+  }
+  document.querySelectorAll('.mood-btn').forEach(btn => { btn.dataset.enmsg = btn.dataset.msg; });
+  const langSel = document.getElementById('langSel');
+  langSel.value = curLang;
+  langSel.addEventListener('change', () => applyLang(langSel.value));
+  if (curLang !== 'en') applyLang(curLang); else renderDate();
 </script>
 </body>
 </html>

@@ -53,6 +53,7 @@
     <ul>
       <li><b>Risk history, not words.</b> The safety guardian remembers your recent <i>scores</i> (max 20, oldest forgotten first) — not your sentences. Audit records refer to each message by a one-way code, so even staff logs don't replay what you wrote.</li>
       <li><b>Your safety plan & consent choices.</b> Stored <b>on your device first</b>. They only reach the server if you save them while connected, and staff see that a plan exists — its contents open only with you, in your session.</li>
+      <li><b>Mood check-in history.</b> Off by default. If you switch it on, one entry per day (date + how you felt) is kept <b>on this device only</b> — never sent, never seen by staff. Erase it any time from the dashboard or below.</li>
       <li><b>Mood taps are local.</b> Tapping how you feel saves nothing and goes nowhere. It only changes what the page shows you in that moment.</li>
       <li><b>Posts are screened for readers, not just writers.</b> Graphic method details or cruel replies are held back or blurred so one member's darkest post can't become another member's trigger.</li>
       <li><b>No tracking.</b> No ads, no analytics cookies, no "habits" profiling, no selling or sharing of your story with anyone — ever. The breathing circle doesn't know you breathed.</li>
@@ -114,8 +115,8 @@
 
 <script>
 document.getElementById('wipeBtn').onclick = () => {
-  if (!confirm('This permanently removes your safety plan, consent choices, journal traces and guardian state from THIS device. Continue?')) return;
-  ['twogere.me.safetyPlan','twogere.me.consent','twogere.me.noticeSeen','twogere.guardian.state','twogere.lock'].forEach(k => localStorage.removeItem(k));
+  if (!confirm('This permanently removes your safety plan, consent choices, mood history, journal traces and guardian state from THIS device. Continue?')) return;
+  ['twogere.me.safetyPlan','twogere.me.consent','twogere.me.noticeSeen','twogere.me.moodLog','twogere.me.moodLog.on','twogere.lang','twogere.guardian.state','twogere.lock'].forEach(k => localStorage.removeItem(k));
   sessionStorage.removeItem('twogere.unlocked');
   document.getElementById('wipeMsg').textContent = 'Done — every Twogere record on this device is gone. The server keeps nothing that identifies you beyond what staff need to keep you safe; ask a counselor to erase that too.';
 };
